@@ -7,21 +7,18 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
   const login = trpc.auth.passwordLogin.useMutation({ onSuccess: onLogin });
   const address = trpc.auth.ministryAddress.useQuery();
   const [visible, setVisible] = useState(false);
-  type Mode = "login" | "register" | "setup";
+  type Mode = "login" | "register";
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const register = trpc.auth.register.useMutation();
-  const activate = trpc.auth.activateAdmin.useMutation();
-  const busy = login.isPending || register.isPending || activate.isPending;
-  const tech = email.trim().toLowerCase() === "rmleetang@gmail.com";
-  const titles = {login:"Sign in",register:"Register",setup:"Administrator setup"};
-  const actions = {login:"Sign in",register:"Create account",setup:"Activate account"};
+  const busy = login.isPending || register.isPending;
+  const titles = {login:"Sign in",register:"Register"};
+  const actions = {login:"Sign in",register:"Create account"};
   const hints = {
     login:"Enter your details to open your workspace.",
-    register:"Choose a password to start your member profile. No email code is needed.",
-    setup: tech ? "Use your private setup key and replace your current password." : "Enter your private setup code and choose your password. You only need the code once."
+    register:"Choose a password to start your member profile.",
   };
   function change(next: Mode, notice = "") {
     setVisible(false);
@@ -32,14 +29,11 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
-    const password = String(values.get("password") ?? ""),
-      code = String(values.get("code") ?? "");
+    const password = String(values.get("password") ?? "");
     setError("");
     setMessage("");
     try {
-      if (mode === "setup") {
-        await activate.mutateAsync({email,password,code,current:String(values.get("current") ?? "")});
-      } else if (mode === "register") {
+      if (mode === "register") {
         await register.mutateAsync({email,password});
       }
       if (mode !== "login") change("login", "Account created. If you are not redirected, sign in with your new password.");
@@ -110,18 +104,11 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
               maxLength={254}
             />
           </div>
-          {mode === "setup" && <>
-            <label htmlFor="code">Private setup code</label>
-            <div className="login-input"><input type="password" id="code" name="code" autoComplete="off" required /></div>
-            {tech && <>
-              <label htmlFor="current">Current password</label>
-              <div className="login-input"><input type="password" id="current" name="current" autoComplete="current-password" required /></div>
-            </>}
           </>}
           {(
             <>
               <label htmlFor="password">
-                {mode === "setup" ? "New password" : "Password"}
+                Password
               </label>
               <div className="login-input">
                 <KeyRound size={18} />
@@ -132,7 +119,7 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
                   autoComplete={
                     mode === "login" ? "current-password" : "new-password"
                   }
-                  minLength={mode === "login" ? 1 : mode === "setup" ? 12 : 8}
+                  minLength={mode === "login" ? 1 : 8}
                   required
                   maxLength={1024}
                 />
@@ -145,7 +132,7 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
                   {visible ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
-              {mode !== "login" && <small>Use at least {mode === "setup" ? 12 : 8} characters.</small>}
+              {mode !== "login" && <small>Use at least {8} characters.</small>}
             </>
           )}
           {message && <p role="status">{message}</p>}
@@ -164,13 +151,7 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
                 >
                   Register
                 </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => change("setup")}
-                >
-                  Administrator setup
-                </button>
+
               </>
             ) : (
               <button

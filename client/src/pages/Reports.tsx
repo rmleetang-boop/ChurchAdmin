@@ -544,7 +544,7 @@ export default function Reports() {
         <ProfileForm profile={profile.data} email={auth.user.email ?? ""} onSaved={async()=>{await profile.refetch();}}/>
       ) : path === "/setup" && (ownerSetup.data || access.data?.pastor) ? (
         <Setup apply={ownerSetup.data === true} />
-      ) : auth.user.designation === "Technical administrator" && ["/","/departments"].includes(path) ? <><h1>Technical administration</h1><ExecutiveSetup/><DepartmentsPage scope="global" onScope={()=>{}}/></> : access.data?.pastor && path === "/records" ? <MemberLookup/> : path === "/member" ? (
+      ) : auth.user.designation === "Technical administrator" && ["/","/departments"].includes(path) ? <><h1>Technical administration</h1><DepartmentsPage scope="global" onScope={()=>{}}/></> : access.data?.pastor && path === "/records" ? <MemberLookup/> : path === "/member" ? (
         <MemberHome />
       ) : access.data?.pastor &&
         auth.user.role === "admin" &&
@@ -573,17 +573,3 @@ export default function Reports() {
   );
 }
 
-function ExecutiveSetup() {
-  const accounts = trpc.auth.executiveAccounts.useQuery();
-  const issue = trpc.auth.issueSetup.useMutation();
-  return <section className="report-card">
-    <h2>Executive accounts</h2>
-    <p>Give each person their code privately. They select Administrator setup on the sign-in page. A new code replaces the previous one.</p>
-    {accounts.data?.map(p => <div key={p.email} style={{marginBlock:"1rem",overflowWrap:"anywhere"}}>
-      <strong>{p.name}</strong> · {p.email}{" "}
-      {p.active ? "Active" : <button disabled={issue.isPending} onClick={()=>issue.mutate(p.email)}>Create setup code</button>}
-      {issue.variables===p.email && issue.data && <p><code>{issue.data}</code> <button onClick={()=>issue.reset()}>Hide</button></p>}
-    </div>)}
-    {(accounts.error || issue.error) && <p role="alert">{accounts.error?.message || issue.error?.message}</p>}
-  </section>;
-}

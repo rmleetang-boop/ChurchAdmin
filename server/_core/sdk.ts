@@ -1,3 +1,4 @@
+import { adminSession } from "../adminKey";
 import { AXIOS_TIMEOUT_MS, COOKIE_NAME, ONE_YEAR_MS, decodeOAuthState } from "@shared/const";
 import { ForbiddenError } from "@shared/_core/errors";
 import axios, { type AxiosInstance } from "axios";
@@ -221,6 +222,8 @@ class SDKServer {
         return null;
       }
 
+      if ((openId.startsWith("ghop:key:") || openId.startsWith("ghop:tech:") || appId.startsWith("ghop-key:")) &&
+          appId !== adminSession(openId)) return null;
       return {
         openId,
         appId,
