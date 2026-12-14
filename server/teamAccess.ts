@@ -133,7 +133,7 @@ export const accessRouter = router({
       })
       .from(ministryAccess)
       .where(
-        rights.pastor ? undefined : inArray(ministryAccess.scope, managed)
+        rights.pastor ? inArray(ministryAccess.scope, [...teams,...principals]) : inArray(ministryAccess.scope, managed)
       );
     return rows.map(({ identity, ...r }) => ({
       ...r,

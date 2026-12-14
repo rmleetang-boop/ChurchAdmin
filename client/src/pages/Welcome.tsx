@@ -7,39 +7,21 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
   const login = trpc.auth.passwordLogin.useMutation({ onSuccess: onLogin });
   const address = trpc.auth.ministryAddress.useQuery();
   const [visible, setVisible] = useState(false);
-  type Mode = "login" | "register" | "confirm" | "forgot" | "reset";
+  type Mode = "login" | "register" | "setup";
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const register = trpc.auth.register.useMutation();
-  const resend = trpc.auth.resendConfirmation.useMutation();
-  const confirm = trpc.auth.confirmRegistration.useMutation();
-  const requestReset = trpc.auth.requestReset.useMutation();
-  const reset = trpc.auth.resetPassword.useMutation();
-  const busy = [login, register, resend, confirm, requestReset, reset].some(
-    action => action.isPending
-  );
-  const titles = {
-    login: "Sign in",
-    register: "Register",
-    confirm: "Confirm your email",
-    forgot: "Forgot password?",
-    reset: "Set a new password",
-  };
-  const actions = {
-    login: "Sign in",
-    register: "Create account",
-    confirm: "Confirm email",
-    forgot: "Send reset code",
-    reset: "Save new password",
-  };
+  const activate = trpc.auth.activateAdmin.useMutation();
+  const busy = login.isPending || register.isPending || activate.isPending;
+  const tech = email.trim().toLowerCase() === "rmleetang@gmail.com";
+  const titles = {login:"Sign in",register:"Register",setup:"Administrator setup"};
+  const actions = {login:"Sign in",register:"Create account",setup:"Activate account"};
   const hints = {
-    login: "Enter your details to open your workspace.",
-    register: "Create a member account with your email address.",
-    confirm: "Enter the confirmation code from your email.",
-    forgot: "Enter your account email to request a reset code.",
-    reset: "Enter the code from your email and choose a new password.",
+    login:"Enter your details to open your workspace.",
+    register:"Choose a password to start your member profile. No email code is needed.",
+    setup: tech ? "Use your private setup key and replace your current password." : "Enter your private setup code and choose your password. You only need the code once."
   };
   function change(next: Mode, notice = "") {
     setVisible(false);
@@ -55,36 +37,13 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
     setError("");
     setMessage("");
     try {
-      switch (mode) {
-        case "login":
-          await login.mutateAsync({ email, password });
-          break;
-        case "register":
-          await register.mutateAsync({ email, password });
-          change(
-            "confirm",
-            "If this is a new account, check your inbox. Already registered? Sign in below."
-          );
-          break;
-        case "confirm":
-          await confirm.mutateAsync({ email, code });
-          change(
-            "login",
-            "Email confirmed. Sign in to complete your member profile."
-          );
-          break;
-        case "forgot":
-          await requestReset.mutateAsync({ email });
-          change(
-            "reset",
-            "If the email belongs to a member account, a reset code is on its way."
-          );
-          break;
-        case "reset":
-          await reset.mutateAsync({ email, code, password });
-          change("login", "Password updated. Sign in with your new password.");
-          break;
+      if (mode === "setup") {
+        await activate.mutateAsync({email,password,code,current:String(values.get("current") ?? "")});
+      } else if (mode === "register") {
+        await register.mutateAsync({email,password});
       }
+      if (mode !== "login") change("login", "Account created. If you are not redirected, sign in with your new password.");
+      await login.mutateAsync({email,password});
     } catch (e) {
       setError(e instanceof Error ? e.message : "Please try again.");
     }
@@ -151,25 +110,18 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
               maxLength={254}
             />
           </div>
-          {(mode === "confirm" || mode === "reset") && (
-            <>
-              <label htmlFor="code">Email code</label>
-              <div className="login-input">
-                <input
-                  id="code"
-                  name="code"
-                  autoComplete="one-time-code"
-                  inputMode="numeric"
-                  pattern="[0-9]{6,10}"
-                  required
-                />
-              </div>
-            </>
-          )}
-          {(mode === "login" || mode === "reset" || mode === "register") && (
+          {mode === "setup" && <>
+            <label htmlFor="code">Private setup code</label>
+            <div className="login-input"><input type="password" id="code" name="code" autoComplete="off" required /></div>
+            {tech && <>
+              <label htmlFor="current">Current password</label>
+              <div className="login-input"><input type="password" id="current" name="current" autoComplete="current-password" required /></div>
+            </>}
+          </>}
+          {(
             <>
               <label htmlFor="password">
-                {mode === "reset" ? "New password" : "Password"}
+                {mode === "setup" ? "New password" : "Password"}
               </label>
               <div className="login-input">
                 <KeyRound size={18} />
@@ -180,7 +132,7 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
                   autoComplete={
                     mode === "login" ? "current-password" : "new-password"
                   }
-                  minLength={mode === "login" ? 1 : 8}
+                  minLength={mode === "login" ? 1 : mode === "setup" ? 12 : 8}
                   required
                   maxLength={1024}
                 />
@@ -193,7 +145,7 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
                   {visible ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
-              {mode !== "login" && <small>Use at least 8 characters.</small>}
+              {mode !== "login" && <small>Use at least {mode === "setup" ? 12 : 8} characters.</small>}
             </>
           )}
           {message && <p role="status">{message}</p>}
@@ -215,9 +167,9 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => change("forgot")}
+                  onClick={() => change("setup")}
                 >
-                  Forgot password?
+                  Administrator setup
                 </button>
               </>
             ) : (
@@ -229,38 +181,8 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
                 Back to sign in
               </button>
             )}
-            {mode === "reset" && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => change("forgot")}
-              >
-                Request another code
-              </button>
-            )}
-            {mode === "confirm" && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={async () => {
-                  setMessage("");
-                  setError("");
-                  try {
-                    await resend.mutateAsync({ email });
-                    setMessage(
-                      "If confirmation is pending, a fresh code is on its way."
-                    );
-                  } catch (e) {
-                    setError(
-                      e instanceof Error ? e.message : "Please try again."
-                    );
-                  }
-                }}
-              >
-                Resend code
-              </button>
-            )}
           </div>
+          {mode === "login" && <small>Forgot your password? Contact your ministry administrator. Email resets are paused.</small>}
         </form>
       </section>
     </main>

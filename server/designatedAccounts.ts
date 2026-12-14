@@ -16,7 +16,7 @@ type Identity = {openId:string;email:string|null;loginMethod:string|null};
 export function designation(user?: Identity | null) {
   if (!user?.email || !user.openId.startsWith("ghop:")) return undefined;
   const key = digest(user.email);
-  if (user.loginMethod !== "otp:" + key.slice(0,48)) return undefined;
+  if (user.loginMethod !== "bound:" + key.slice(0,48) && user.loginMethod !== "otp:" + key.slice(0,48)) return undefined;
   return designations.get(key);
 }
 // Called only after the provider accepts a signup or recovery code.

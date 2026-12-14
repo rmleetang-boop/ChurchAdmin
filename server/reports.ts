@@ -15,11 +15,11 @@ import {
 import { protectedProcedure, router } from "./_core/trpc";
 
 import { database, rightsFor, forbidden, dashboardGrants } from "./teamAccess";
-async function visibility(user: { openId: string; email: string | null }) {
+async function visibility(user: { openId: string; email: string | null; loginMethod?: string | null }) {
   const rights = await rightsFor(user.openId);
   const own = teams.filter(t => rights.roles[t]);
   const grants = rights.pastor ? [] : await dashboardGrants();
-  const shared = sharedDepartments(grants, own, user.openId.startsWith("ghop:") ? user.email ?? undefined : undefined);
+  const shared = sharedDepartments(grants, own, user.openId.startsWith("ghop:") && (user.loginMethod?.startsWith("otp:") || user.loginMethod?.startsWith("bound:") || own.length > 0) ? user.email ?? undefined : undefined);
   return { ...rights, teams: teams.filter(t => rights.pastor || own.includes(t) || shared.includes(t)), shared };
 }
 async function requireExecutive(openId: string) {
