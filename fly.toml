@@ -9,6 +9,9 @@ primary_region = 'jnb'
 [build]
   dockerfile = 'Dockerfile'
 
+[deploy]
+  release_command = "node scripts/migrate-ghop.mjs"
+
 [env]
   NODE_ENV = 'production'
   PORT = '8080'

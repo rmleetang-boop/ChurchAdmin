@@ -33,6 +33,9 @@ RUN corepack enable && corepack prepare pnpm@10.4.1 --activate \
     && pnpm store prune
 COPY --from=build /app/dist ./dist
 
+COPY --from=build /app/drizzle ./drizzle
+COPY scripts/migrate-ghop.mjs ./scripts/migrate-ghop.mjs
+
 EXPOSE 8080
 
 CMD ["node", "dist/index.js"]
