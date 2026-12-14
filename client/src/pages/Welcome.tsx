@@ -104,9 +104,7 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
               maxLength={254}
             />
           </div>
-          </>}
-          {(
-            <>
+
               <label htmlFor="password">
                 Password
               </label>
@@ -133,8 +131,6 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
                 </button>
               </div>
               {mode !== "login" && <small>Use at least {8} characters.</small>}
-            </>
-          )}
           {message && <p role="status">{message}</p>}
           {error && <p role="alert">{error}</p>}
           <button className="login-submit" disabled={busy}>
