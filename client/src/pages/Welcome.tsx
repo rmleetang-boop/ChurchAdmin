@@ -7,36 +7,52 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
   const login = trpc.auth.passwordLogin.useMutation({ onSuccess: onLogin });
   const address = trpc.auth.ministryAddress.useQuery();
   const [visible, setVisible] = useState(false);
-  type Mode = "login" | "register";
+  type Mode = "login" | "register" | "reset";
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const register = trpc.auth.register.useMutation();
-  const busy = login.isPending || register.isPending;
-  const titles = {login:"Sign in",register:"Register"};
-  const actions = {login:"Sign in",register:"Create account"};
-  const hints = {
-    login:"Enter your details to open your workspace.",
-    register:"Choose a password to start your member profile.",
-  };
+  const request = trpc.auth.requestCode.useMutation();
+  const busy = login.isPending || register.isPending || request.isPending;
+  const titles = {login:"Sign in",register:"Register",reset:"Reset password"};
+  const action = mode === "login" ? "Sign in" : sent ? "Save password & sign in" : "Send confirmation code";
+  const hint = mode === "login" ? "Enter your details to open your workspace."
+    : sent ? "Enter the latest code from GHOP Ministry and choose a new personal password."
+    : mode === "register" ? "Confirm your email, then set your personal password."
+    : "Enter your registered email to receive a reset code.";
   function change(next: Mode, notice = "") {
     setVisible(false);
+    setSent(false);
     setMode(next);
     setError("");
     setMessage(notice);
   }
+  async function sendCode() {
+    setError("");
+    setMessage("");
+    try {
+      await request.mutateAsync({email,register:mode === "register"});
+      setSent(true);
+      setMessage(mode === "reset" ? "If registered, check your inbox and spam folder." : "Check your inbox and spam folder.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Please try again.");
+    }
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
+    if (mode !== "login" && !sent) return sendCode();
     const values = new FormData(event.currentTarget);
     const password = String(values.get("password") ?? "");
     setError("");
     setMessage("");
     try {
-      if (mode === "register") {
-        await register.mutateAsync({email,password});
+      if (sent) {
+        await register.mutateAsync({email,password,code:String(values.get("code") ?? "")});
+        change("login", "Password saved. If needed, sign in with your new password.");
       }
-      if (mode !== "login") change("login", "Account created. If you are not redirected, sign in with your new password.");
       await login.mutateAsync({email,password});
     } catch (e) {
       setError(e instanceof Error ? e.message : "Please try again.");
@@ -86,10 +102,10 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
         </footer>
       </section>
       <section className="login-panel">
-        <form key={mode} onSubmit={submit}>
+        <form key={mode + String(sent)} onSubmit={submit}>
           <p className="welcome-kicker">Ministry workspace</p>
           <h2>{titles[mode]}</h2>
-          <p className="login-intro">{hints[mode]}</p>
+          <p className="login-intro">{hint}</p>
           <label htmlFor="email">Email address</label>
           <div className="login-input">
             <Mail size={18} />
@@ -99,14 +115,24 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
               type="email"
               autoComplete="username"
               value={email}
+              readOnly={sent || busy}
               onChange={e => setEmail(e.target.value)}
               required
               maxLength={254}
             />
           </div>
 
+          {sent && <>
+            <label htmlFor="code">Email confirmation code</label>
+            <div className="login-input">
+              <Mail size={18} />
+              <input id="code" name="code" autoComplete="one-time-code" inputMode="numeric"
+                pattern="[0-9]{6,10}" maxLength={10} required />
+            </div>
+          </>}
+          {(mode === "login" || sent) && <>
               <label htmlFor="password">
-                Password
+                {sent ? "New password" : "Password"}
               </label>
               <div className="login-input">
                 <KeyRound size={18} />
@@ -131,10 +157,11 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
                 </button>
               </div>
               {mode !== "login" && <small>Use at least {8} characters.</small>}
+          </>}
           {message && <p role="status">{message}</p>}
           {error && <p role="alert">{error}</p>}
           <button className="login-submit" disabled={busy}>
-            {busy ? "Please wait…" : actions[mode]}
+            {busy ? "Please wait…" : action}
             <ArrowRight size={18} />
           </button>
           <div className="account-links">
@@ -147,6 +174,7 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
                 >
                   Register
                 </button>
+                <button type="button" disabled={busy} onClick={() => change("reset")}>Forgot password?</button>
 
               </>
             ) : (
@@ -159,7 +187,11 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
               </button>
             )}
           </div>
-          {mode === "login" && <small>Forgot your password? Contact your ministry administrator. Email resets are paused.</small>}
+          {sent && <div className="account-links">
+            <button type="button" disabled={busy} onClick={sendCode}>Resend code</button>
+            <button type="button" disabled={busy} onClick={() => change(mode)}>Change email</button>
+          </div>}
+          {mode === "login" && <small>First visit or previously used a shared key? Select Register once to verify your email and set a personal password.</small>}
         </form>
       </section>
     </main>

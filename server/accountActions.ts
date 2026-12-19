@@ -1,4 +1,9 @@
-import { matchesKey, reservedId } from "./adminKey";
+import { randomBytes } from "node:crypto";
+import { upsertUser } from "./db";
+import { database } from "./teamAccess";
+import { and, eq, isNull } from "drizzle-orm";
+import { ministryAccess } from "../drizzle/schema";
+import { matchesKey, reservedId, mailboxPrefix } from "./adminKey";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { publicProcedure } from "./_core/trpc";
@@ -21,14 +26,55 @@ export async function authRequest(path: string, body: unknown, token?: string) {
   return result;
 }
 
+// Preserve existing ministry profiles. Only a verified mailbox can bind a reserved row.
+export async function identity(email: string, uuid: string, bind = false) {
+  const db = await database();
+  const id = reservedId(email);
+  if (!id) return "ghop:" + uuid;
+  const reserved = and(eq(ministryAccess.id,id),eq(ministryAccess.email,email),
+    eq(ministryAccess.role,id === "technical-ghop" ? "Technical" : "Principal"));
+  const [row] = await db.select().from(ministryAccess).where(reserved);
+  if (!row) throw unavailable();
+  const openId = row.openId || "ghop:key:" + id;
+  if (!openId.startsWith("ghop:")) throw unavailable();
+  if (bind && !row.openId) {
+    await db.update(ministryAccess).set({openId,invitation:null})
+      .where(and(reserved,isNull(ministryAccess.openId)));
+    const [linked] = await db.select().from(ministryAccess).where(reserved);
+    if (linked?.openId !== openId) throw unavailable();
+  }
+  return openId;
+}
+
+export function confirmed(user: any, email: string) {
+  return user?.email_confirmed_at && user.email?.toLowerCase() === email &&
+    z.string().uuid().safeParse(user.id).success;
+}
+
 export const accountActions = {
-  register: publicProcedure.input(z.object({email: emailInput, password})).mutation(async ({input}) => {
-    if (reservedId(input.email) || matchesKey(input.password))
-      throw new TRPCError({code:"BAD_REQUEST", message:"These details cannot be registered. Use Sign in if you have an account."});
-    const response = await authRequest("signup", input);
-    const data = await response.json();
-    if (!response.ok || !data.access_token || !data.user?.id)
-      throw new TRPCError({code:"BAD_REQUEST",message:data.code === "weak_password" ? "Choose a stronger password." : "Account could not be created. If already registered, sign in."});
+  requestCode: publicProcedure.input(z.object({email:emailInput, register:z.boolean()}))
+    .mutation(async ({input}) => {
+      const response = await authRequest("otp",{email:input.email,create_user:input.register});
+      if (!response.ok && (input.register || (await response.json()).error_code !== "otp_disabled"))
+        throw new TRPCError({code:"BAD_REQUEST",message:"Could not send a code. Check your address and try again shortly."});
+      return true;
+    }),
+  register: publicProcedure.input(z.object({
+    email:emailInput, password, code:z.string().trim().regex(/^\d{6,10}$/, "Enter the code from your email."),
+  })).mutation(async ({input:{email,code,password}}) => {
+    if (matchesKey(password)) throw new TRPCError({code:"BAD_REQUEST",message:"Choose a new personal password."});
+    await database();
+    const verified = await authRequest("verify",{email,token:code,type:"email"});
+    const data = verified.ok && await verified.json();
+    if (!data?.access_token || !confirmed(data.user,email))
+      throw new TRPCError({code:"BAD_REQUEST",message:"That code is invalid or expired. Check the latest email or request another code."});
+    const updated = await authRequest("user",{password},data.access_token);
+    const user = await updated.json();
+    if (!updated.ok || !confirmed(user,email) || user.id !== data.user.id)
+      throw new TRPCError({code:"BAD_REQUEST",message:"Request a fresh code and choose a stronger password different from the previous one."});
+    const openId = await identity(email,user.id,true);
+    const loginMethod = mailboxPrefix(email,user.id) + randomBytes(12).toString("hex");
+    await upsertUser({openId,email,loginMethod});
     return true;
   }),
 };

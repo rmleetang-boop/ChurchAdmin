@@ -1,4 +1,4 @@
-import { adminSession } from "../adminKey";
+
 import { AXIOS_TIMEOUT_MS, COOKIE_NAME, ONE_YEAR_MS, decodeOAuthState } from "@shared/const";
 import { ForbiddenError } from "@shared/_core/errors";
 import axios, { type AxiosInstance } from "axios";
@@ -222,8 +222,7 @@ class SDKServer {
         return null;
       }
 
-      if ((openId.startsWith("ghop:key:") || openId.startsWith("ghop:tech:") || appId.startsWith("ghop-key:")) &&
-          appId !== adminSession(openId)) return null;
+      if (openId.startsWith("ghop:") && !appId.startsWith("ghop-mail:otp:")) return null;
       return {
         openId,
         appId,
@@ -292,6 +291,10 @@ class SDKServer {
     const sessionUserId = session.openId;
     const signedInAt = new Date();
     let user = await db.getUserByOpenId(sessionUserId);
+    if (sessionUserId.startsWith("ghop:") && (!user?.loginMethod ||
+        session.appId !== "ghop-mail:" + user.loginMethod)) {
+      throw ForbiddenError("Please sign in again");
+    }
 
     // If user not in DB, sync from OAuth server automatically
     if (!user) {
