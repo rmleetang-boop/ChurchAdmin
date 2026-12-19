@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { flushRegistrationMail } from "../registrationMail";
 import express from "express";
 import { createServer } from "http";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
@@ -40,6 +41,10 @@ async function startServer() {
   }
 
   server.listen(port, "0.0.0.0", () => {
+    if (process.env.NODE_ENV === "production") {
+      void flushRegistrationMail();
+      setInterval(flushRegistrationMail, 60000).unref();
+    }
     console.log(`Server running on http://localhost:${port}/`);
   });
 }

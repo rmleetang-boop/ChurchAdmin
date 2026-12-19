@@ -99,6 +99,13 @@
       "when": 1795762047945,
       "tag": "0013_report_shares",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "5",
+      "when": 1797679200000,
+      "tag": "0014_registration_mail",
+      "breakpoints": true
     }
   ]
 }

@@ -34,6 +34,10 @@ export default function ProfileForm({
         ? Number(field("householdSize"))
         : null,
     });
+    if (!profile && !field("phone").trim()) {
+      setMessage("Enter your cellphone number.");
+      return;
+    }
     if (!parsed.success) {
       setMessage(parsed.error.issues[0].message);
       return;
@@ -54,8 +58,8 @@ export default function ProfileForm({
         {profile
           ? "Update your personal details here."
           : "Create your member profile to open your workspace."}{" "}
-        Your name is required. Share the other details you want the church to
-        keep. Pastor Daniel and Pastor Phiwe can view your profile.
+        {!profile && "Your full name and cellphone number are required. We’ll email your full name, cellphone number and verified email address to GHOP administrators when you register. "}
+        Pastor Daniel and Pastor Phiwe can view your profile.
       </p>
       <fieldset disabled={save.isPending}>
         <div className="report-grid">
@@ -74,11 +78,12 @@ export default function ProfileForm({
             <input readOnly type="email" value={email} />
           </label>
           <label>
-            Mobile number
+            Cellphone number
             <input
               autoComplete="tel"
               type="tel"
               name="phone"
+              required={!profile}
               maxLength={32}
               defaultValue={profile?.phone}
             />

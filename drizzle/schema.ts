@@ -238,3 +238,11 @@ export const reportShares = mysqlTable("report_shares", {
   kind: mysqlEnum("kind", ["department", "email"]).notNull(),
   recipient: varchar("recipient", { length: 254 }).notNull(),
 }, t => [uniqueIndex("report_share_recipient").on(t.source, t.kind, t.recipient)]);
+
+export const registrationMail = mysqlTable("registration_mail", {
+  userId: int("user_id").primaryKey(),
+  fullName: varchar("full_name", { length: 160 }).notNull(),
+  phone: varchar("phone", { length: 32 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  nextAttempt: int("next_attempt").notNull().default(0),
+}, t => [index("registration_due").on(t.nextAttempt)]);

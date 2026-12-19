@@ -9,7 +9,9 @@ export const households = [
 export const profileInput = z
   .object({
     fullName: z.string().trim().min(1).max(160),
-    phone: z.string().trim().max(32),
+    phone: z.string().trim().max(32).refine(value => !value ||
+      (/^\+?[\d ()-]+$/.test(value) && /^\d{7,15}$/.test(value.replace(/\D/g, ""))),
+      "Enter a valid cellphone number."),
     birthDate: z.union([
       z.literal(""),
       reportDay.refine(

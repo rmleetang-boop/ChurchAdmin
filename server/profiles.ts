@@ -1,3 +1,6 @@
+import { TRPCError } from "@trpc/server";
+import { registrationMail } from "../drizzle/schema";
+import { flushRegistrationMail } from "./registrationMail";
 import { eq } from "drizzle-orm";
 import { emailInput } from "../shared/access";
 import { memberProfiles, users } from "../drizzle/schema";
@@ -29,12 +32,26 @@ export const profilesRouter = router({
   save: protectedProcedure
     .input(profileInput)
     .mutation(async ({ ctx, input }) => {
-      await (
-        await database()
-      )
-        .insert(memberProfiles)
-        .values({ userId: ctx.user.id, ...input })
-        .onDuplicateKeyUpdate({ set: input });
+      const userId = ctx.user.id;
+      const created = await (await database()).transaction(async tx => {
+        // Serialize concurrent submissions for this account, including its first save.
+        const [account] = await tx.select({email:users.email}).from(users)
+          .where(eq(users.id,userId)).for("update");
+        if (!account?.email) throw forbidden();
+        const [existing] = await tx.select({id:memberProfiles.userId}).from(memberProfiles)
+          .where(eq(memberProfiles.userId,userId)).for("update");
+        if (existing) {
+          await tx.update(memberProfiles).set(input).where(eq(memberProfiles.userId,userId));
+          return false;
+        }
+        if (!input.phone) throw new TRPCError({code:"BAD_REQUEST",message:"Enter your cellphone number."});
+        await tx.insert(memberProfiles).values({userId,...input});
+        await tx.insert(registrationMail).values({
+          userId, fullName:input.fullName, phone:input.phone, email:account.email,
+        });
+        return true;
+      });
+      if (created) void flushRegistrationMail();
       return true;
     }),
 });
