@@ -49,6 +49,11 @@ export default function MemberHome() {
   return (
     <>
       <h1>Member workspace</h1>
+      <section className="report-card highlight-banner">
+        <h2>Something to share?</h2>
+        <p>Request time to testify on Sunday or let the church know about a birthday, anniversary or graduation.</p>
+        <a href="/highlights">Share a highlight →</a>
+      </section>
       <p role="status">{status}</p>
       <section className="report-card">
         <h2>Attendance</h2>
@@ -94,8 +99,9 @@ export default function MemberHome() {
       {(["prayer", "testimony"] as const).map(kind => (
         <section key={kind} className="report-card">
           <h2>
-            {kind === "prayer" ? "Private prayer request" : "Share a testimony"}
+            {kind === "prayer" ? "Private prayer request" : "Send a written testimony to the pastors"}
           </h2>
+          {kind === "testimony" && <p>Want to speak at a service instead? <a href="/highlights">Request a time with Moderation</a>.</p>}
           <form onSubmit={e => save(e, kind)}>
             <label>
               Title

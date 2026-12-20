@@ -131,3 +131,21 @@
 
 .report-tabs { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin: 12px 0 24px; }
 .ghop-reports .report-tabs button[aria-pressed="false"] { background:white; color:#173552; border:1px solid #c9b184; }
+
+.profile-form fieldset,.highlights fieldset{min-width:0}
+.profile-form fieldset h2{margin:26px 0 8px;border-top:1px solid #e2dcca;padding-top:18px}
+.profile-form fieldset p,.highlights p,.highlight-banner p{line-height:1.55;margin:8px 0 16px}
+.highlights,.highlight-banner{max-width:810px;margin:24px auto;overflow-wrap:anywhere}
+.highlight-banner,.highlights .highlight-route{background:#f7f5ec;border-left:4px solid #bc9041;padding:18px}
+.highlights article{border-top:1px solid #d2c6ae;padding:18px 0}
+.highlights small,.highlights a,.highlight-banner a{color:#21564b;font-weight:bold}
+.highlights .highlight-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.highlights .highlight-actions button{margin:0;padding:10px 12px}
+.highlights button[aria-pressed=false],.highlights button.sunday{background:#f3f5f4;color:#153754;border:1px solid #ccd6d7}
+.highlights button[aria-pressed=true]{background:#153f36;box-shadow:inset 0 -3px #d6b564}
+.highlights button.sunday{margin:10px 0 20px}
+.highlights label.highlight-check{display:flex;align-items:flex-start;gap:10px;margin-top:18px}
+.highlights .highlight-check input{width:18px;height:18px;flex-shrink:0}
+.highlights button:disabled{opacity:.55}
+.highlights [role=status]{color:#164d3e;font-weight:bold}
+@media(max-width:480px){.highlights .report-card,.profile-form{padding:16px}.highlights input[type=date],.profile-form input[type=date]{width:100%;box-sizing:border-box}}

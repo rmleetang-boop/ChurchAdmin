@@ -1,3 +1,4 @@
+import Highlights, { HighlightLink } from "./Highlights";
 import { Setup, TeamManagement, ClaimInvitation } from "./TeamSetup";
 import type { Rights } from "@shared/access";
 import { useState, type FormEvent } from "react";
@@ -511,6 +512,7 @@ export default function Reports() {
             <a href="/">Workspaces</a>
             {auth.user.designation === "Technical administrator" && <a href="/departments">Technical administration</a>}
             <a href="/member">Member workspace</a>
+            <HighlightLink />
             {access.data &&
               (access.data.pastor ||
                 Object.values(access.data.roles).includes("Leader")) && (
@@ -542,7 +544,7 @@ export default function Reports() {
       {profile.data && <ClaimInvitation />}
       {profile.isError ? <section className="report-card" role="alert"><p>{profile.error.message}</p><button onClick={()=>void profile.refetch()}>Try again</button></section> : profile.isPending ? <p>Opening your profile…</p> : !profile.data || path === "/profile" ? (
         <ProfileForm profile={profile.data} email={auth.user.email ?? ""} onSaved={async()=>{await profile.refetch();}}/>
-      ) : path === "/setup" && (ownerSetup.data || access.data?.pastor) ? (
+      ) : path === "/highlights" ? <Highlights /> : path === "/setup" && (ownerSetup.data || access.data?.pastor) ? (
         <Setup apply={ownerSetup.data === true} />
       ) : auth.user.designation === "Technical administrator" && ["/","/departments"].includes(path) ? <><h1>Technical administration</h1><DepartmentsPage scope="global" onScope={()=>{}}/></> : access.data?.pastor && path === "/records" ? <MemberLookup/> : path === "/member" ? (
         <MemberHome />

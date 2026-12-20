@@ -225,6 +225,16 @@ export const ministryAccess=mysqlTable("ministry_access",{
 export const memberProfiles = mysqlTable("member_profiles", {
   userId: int("user_id").primaryKey().references(() => users.id),
   fullName: varchar("full_name", { length: 160 }).notNull(),
+  suburb: varchar("suburb", { length: 100 }).notNull().default(""),
+  city: varchar("city", { length: 100 }).notNull().default(""),
+  province: varchar("province", { length: 100 }).notNull().default(""),
+  postalCode: varchar("postal_code", { length: 16 }).notNull().default(""),
+  country: varchar("country", { length: 80 }).notNull().default(""),
+  anniversary: varchar("anniversary", { length: 10 }).notNull().default(""),
+  employment: varchar("employment", { length: 40 }).notNull().default(""),
+  occupation: varchar("occupation", { length: 120 }).notNull().default(""),
+  businessOwner: varchar("business_owner", { length: 20 }).notNull().default(""),
+  businessName: varchar("business_name", { length: 140 }).notNull().default(""),
   phone: varchar("phone", { length: 32 }).notNull(),
   birthDate: varchar("birth_date", { length: 10 }).notNull(),
   address: varchar("address", { length: 350 }).notNull(),
@@ -246,3 +256,15 @@ export const registrationMail = mysqlTable("registration_mail", {
   email: varchar("email", { length: 320 }).notNull(),
   nextAttempt: int("next_attempt").notNull().default(0),
 }, t => [index("registration_due").on(t.nextAttempt)]);
+
+export const highlights = mysqlTable("member_highlights", {
+  id: int("id").autoincrement().primaryKey(),
+  memberId: int("member_id").notNull(),
+  kind: varchar("kind",{length:32}).notNull(),
+  team: varchar("team",{length:40}).notNull(),
+  serviceDay: varchar("service_day",{length:10}).notNull(),
+  note: varchar("note",{length:800}).notNull(),
+  shareAllowed: int("share_allowed").notNull().default(0),
+  status: varchar("status",{length:24}).notNull().default("New"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, t => [index("highlights_member").on(t.memberId),index("highlights_inbox").on(t.team,t.status,t.serviceDay)]);

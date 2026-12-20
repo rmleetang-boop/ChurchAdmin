@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { reportDay } from "./reports";
 
+export const workOptions = ["", "Employed", "Self-employed", "Employed and self-employed", "Student", "Seeking work", "Not working", "Retired", "Other"] as const;
+export const ownerOptions = ["","Yes","No"] as const;
 export const households = [
   "Individual",
   "Part of a family",
@@ -24,11 +26,23 @@ export const profileInput = z
       ),
     ]),
     address: z.string().trim().max(350),
+    suburb: z.string().trim().max(100).optional(),
+    city: z.string().trim().max(100).optional(),
+    province: z.string().trim().max(100).optional(),
+    postalCode: z.string().trim().max(16).optional(),
+    country: z.string().trim().max(80).optional(),
+    occupation: z.string().trim().max(120).optional(),
+    businessName: z.string().trim().max(140).optional(),
+    employment: z.enum(workOptions).optional(),
+    businessOwner: z.enum(ownerOptions).optional(),
+    anniversary: z.union([z.literal(""), reportDay.refine(day =>
+      day <= new Date().toLocaleDateString("sv-SE",{timeZone:"Africa/Johannesburg"}),"Choose a past or current anniversary date")]).optional(),
     household: z.enum(households),
     householdSize: z.number().int().positive().max(999).nullable(),
   })
   .transform(profile => ({
     ...profile,
+    businessName: profile.businessOwner === "Yes" ? profile.businessName : profile.businessOwner === undefined ? undefined : "",
     householdSize:
       profile.household === "Part of a family" ? profile.householdSize : null,
   }));

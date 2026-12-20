@@ -1,3 +1,4 @@
+import { highlightsRouter } from "./highlights";
 import { designation } from "./designatedAccounts";
 import { accountActions } from "./accountActions";
 import { profilesRouter } from "./profiles";
@@ -33,6 +34,7 @@ const projectInput = z.object({
 
 export const appRouter = router({
   profiles: profilesRouter,
+  highlights: highlightsRouter,
   reports: reportsRouter,
   teamAccess: accessRouter,
   system: systemRouter,

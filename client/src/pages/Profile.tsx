@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { households, profileInput } from "@shared/profile";
+import { ownerOptions, workOptions, households, profileInput } from "@shared/profile";
 import { trpc } from "@/lib/trpc";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../server/routers";
@@ -19,6 +19,7 @@ export default function ProfileForm({
   const [household, setHousehold] = useState(
     profile?.household ?? "Prefer not to say"
   );
+  const [owner, setOwner] = useState(profile?.businessOwner ?? "");
   const [message, setMessage] = useState("");
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,6 +30,16 @@ export default function ProfileForm({
       phone: field("phone"),
       birthDate: field("birthDate"),
       address: field("address"),
+      suburb: field("suburb"),
+      city: field("city"),
+      province: field("province"),
+      postalCode: field("postalCode"),
+      country: field("country"),
+      anniversary: field("anniversary"),
+      employment: field("employment"),
+      occupation: field("occupation"),
+      businessOwner: field("businessOwner"),
+      businessName: field("businessName"),
       household,
       householdSize: field("householdSize")
         ? Number(field("householdSize"))
@@ -62,6 +73,7 @@ export default function ProfileForm({
         Pastor Daniel and Pastor Phiwe can view your profile.
       </p>
       <fieldset disabled={save.isPending}>
+        <h2>Contact details</h2>
         <div className="report-grid">
           <label>
             Full name
@@ -88,6 +100,10 @@ export default function ProfileForm({
               defaultValue={profile?.phone}
             />
           </label>
+        </div>
+        <h2>Important dates &amp; family</h2>
+        <p>Optional. These dates stay in your profile. Use Highlights to request a celebration.</p>
+        <div className="report-grid">
           <label>
             Date of birth
             <input
@@ -100,14 +116,8 @@ export default function ProfileForm({
               defaultValue={profile?.birthDate}
             />
           </label>
-          <label>
-            Home address
-            <textarea
-              name="address"
-              autoComplete="street-address"
-              maxLength={350}
-              defaultValue={profile?.address}
-            />
+          <label>Wedding anniversary
+            <input type="date" name="anniversary" defaultValue={profile?.anniversary || ""} max={new Date().toLocaleDateString("sv-SE",{timeZone:"Africa/Johannesburg"})}/>
           </label>
           <label>
             Household
@@ -132,6 +142,28 @@ export default function ProfileForm({
               />
             </label>
           )}
+        </div>
+        <h2>Where you live</h2>
+        <p>Optional. Share as much of your address as you’re comfortable with.</p>
+        <div className="report-grid">
+          <label>Street and unit number<textarea name="address" autoComplete="street-address" maxLength={350} defaultValue={profile?.address}/></label>
+          <label>Suburb or neighbourhood<input name="suburb" maxLength={100} defaultValue={profile?.suburb ?? ""} /></label>
+          <label>City or town<input name="city" maxLength={100} defaultValue={profile?.city ?? ""} /></label>
+          <label>Province or region<input name="province" maxLength={100} defaultValue={profile?.province ?? ""} /></label>
+          <label>Postal code<input name="postalCode" maxLength={16} defaultValue={profile?.postalCode ?? ""} /></label>
+          <label>Country<input name="country" maxLength={80} defaultValue={profile?.country ?? ""} /></label>
+        </div>
+        <h2>Work &amp; business</h2>
+        <p>Optional. You can update these details at any time.</p>
+        <div className="report-grid">
+          <label>Employment status<select name="employment" defaultValue={profile?.employment || ""}>
+            {workOptions.map(o=><option key={o} value={o}>{o || "Prefer not to say"}</option>)}
+          </select></label>
+          <label>Occupation or field<input name="occupation" maxLength={120} defaultValue={profile?.occupation ?? ""} /></label>
+          <label>Do you run a business?<select name="businessOwner" value={owner} onChange={e=>setOwner(e.target.value)}>
+            {ownerOptions.map(o=><option key={o} value={o}>{o || "Prefer not to say"}</option>)}
+          </select></label>
+          {owner === "Yes" && <label>Business name or trade<input name="businessName" maxLength={140} defaultValue={profile?.businessName ?? ""} /></label>}
         </div>
         <button>
           {save.isPending
@@ -184,6 +216,16 @@ export function MemberLookup() {
               "Mobile number": result.data.profile.phone,
               "Date of birth": result.data.profile.birthDate,
               "Home address": result.data.profile.address,
+              "Suburb or neighbourhood": result.data.profile.suburb,
+              "City or town": result.data.profile.city,
+              "Province or region": result.data.profile.province,
+              "Postal code": result.data.profile.postalCode,
+              "Country": result.data.profile.country,
+              "Wedding anniversary": result.data.profile.anniversary,
+              "Employment status": result.data.profile.employment,
+              "Occupation or field": result.data.profile.occupation,
+              "Do you run a business?": result.data.profile.businessOwner,
+              "Business name or trade": result.data.profile.businessName,
               Household: result.data.profile.household,
               "Household size": result.data.profile.householdSize,
             })
