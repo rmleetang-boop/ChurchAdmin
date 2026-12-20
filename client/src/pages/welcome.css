@@ -14,3 +14,7 @@
 .welcome .login-panel small { display:block; margin-top:14px; color:#475f79; line-height:1.55; }
 .welcome .login-panel input { font-size:16px; }
 .welcome .login-submit:disabled { opacity:.7; cursor:wait; }
+
+/* Keep headings legible over the welcome gradient and light workspaces. */
+.welcome .ministry-intro h1 { color:#fff !important; }
+.welcome .login-panel h2, .ghop-reports :is(h1,h2,h3) { color:#062e61; }
