@@ -42,7 +42,7 @@
 .report-card,
 .report-kpis > div {
   background: white;
-  border: 1px solid #ddd6c8;
+  border: 1px solid #d4e0ed;
   border-radius: 14px;
   padding: 22px;
   margin: 16px 0;
@@ -124,28 +124,100 @@
   text-align: left;
   font-weight: 600;
 }
-.login-loading{display:grid;place-items:center;min-height:100svh;background:#faf8f1;color:#25483d}.ghop-reports{max-width:1240px;color:#243e34;min-height:100svh;background:linear-gradient(140deg,#faf8f2,#fffefa);border-radius:18px}.ghop-reports nav{gap:14px;font-size:14px}.ghop-reports nav span{font:20px Georgia,serif;margin-right:auto}.ghop-reports nav a:hover{text-decoration:underline}.ghop-reports button{background:#214c3e}.department-home{padding:clamp(18px,4vw,54px) 0}.department-home p{color:#647069}.department-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px;margin-top:30px}.department-tiles button{display:flex;gap:16px;text-align:left;align-items:center;background:#fffefa;color:#28463a;padding:24px 18px;border:1px solid #d9d5c7;border-radius:14px;box-shadow:0 5px 24px #1d3e2d08}.department-tiles button:hover{border-color:#ac955c;box-shadow:0 6px 22px #3d452416}.department-tiles button>svg:first-child{color:#967536}.department-tiles button>svg:last-child{width:16px;margin-left:auto}.department-tiles span{font:23px Georgia,serif}.department-tiles small{display:block;font:13px/1.6 Arial,sans-serif;margin-top:6px}.department-tiles .pastoral-tile{background:#204c3f;color:#fff7e5}.department-tiles .pastoral-tile svg{color:#edce86}
-.profile-form{max-width:840px;margin:2rem auto}.profile-form>p{color:#53645a;line-height:1.6;margin-bottom:1.25rem}.profile-form .report-grid{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}.profile-form input:read-only{background:#f3f3ec}
-.service-calendar header,.calendar-actions{display:flex;align-items:center;gap:8px}.service-calendar header{justify-content:space-between;margin-bottom:18px}.service-calendar header h2{margin:0}.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.calendar-days>span{text-align:center;font-size:12px;color:#53665b}.ghop-reports .calendar-days button{color:#244839;background:#f7f7f1;border:1px solid #e5e4d9;text-align:left;height:60px;padding:5px 7px;min-width:0}.calendar-days button b,.calendar-days button small{display:block}.calendar-days small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#735b24}.ghop-reports .calendar-days button[aria-pressed=true]{border:2px solid #275945;background:#e4eee6}.calendar-days button[aria-current=date] b{text-decoration:underline}.calendar-agenda{border-top:1px solid #dadbce;margin-top:15px;padding-top:8px}.calendar-agenda p{white-space:pre-wrap}.calendar-agenda a{color:#24553f;text-decoration:underline}.entry-notes{margin-top:20px}.entry-notes textarea{line-height:1.7;background:#fffdf4}.entry-notes small{font-weight:400;color:#526357}
+.login-loading{display:grid;place-items:center;min-height:100svh;background:#f5f8fd;color:#062e61}.ghop-reports{max-width:1240px;color:#062e61;min-height:100svh;background:linear-gradient(140deg,#f5f8fd,#ffffff);border-radius:18px}.ghop-reports nav{gap:14px;font-size:14px}.ghop-reports nav a:hover{text-decoration:underline}.ghop-reports button{background:#062e61}.department-home{padding:clamp(18px,4vw,54px) 0}.department-home p{color:#475e77}.department-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px;margin-top:30px}.department-tiles button{display:flex;gap:16px;text-align:left;align-items:center;background:#ffffff;color:#062e61;padding:24px 18px;border:1px solid #d4e0ed;border-radius:14px;box-shadow:0 5px 24px #1d3e2d08}.department-tiles button:hover{border-color:#edb541;box-shadow:0 6px 22px #3d452416}.department-tiles button>svg:first-child{color:#936208}.department-tiles button>svg:last-child{width:16px;margin-left:auto}.department-tiles span{font:23px Georgia,serif}.department-tiles small{display:block;font:13px/1.6 Arial,sans-serif;margin-top:6px}.department-tiles .pastoral-tile{background:#062e61;color:#fff7e5}.department-tiles .pastoral-tile svg{color:#ffcf63}
+.profile-form{max-width:840px;margin:2rem auto}.profile-form>p{color:#475e77;line-height:1.6;margin-bottom:1.25rem}.profile-form .report-grid{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}.profile-form input:read-only{background:#f5f8fd}
+.service-calendar header,.calendar-actions{display:flex;align-items:center;gap:8px}.service-calendar header{justify-content:space-between;margin-bottom:18px}.service-calendar header h2{margin:0}.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.calendar-days>span{text-align:center;font-size:12px;color:#475e77}.ghop-reports .calendar-days button{color:#062e61;background:#f5f8fd;border:1px solid #d4e0ed;text-align:left;height:60px;padding:5px 7px;min-width:0}.calendar-days button b,.calendar-days button small{display:block}.calendar-days small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#735b24}.ghop-reports .calendar-days button[aria-pressed=true]{border:2px solid #062e61;background:#e5f0fc}.calendar-days button[aria-current=date] b{text-decoration:underline}.calendar-agenda{border-top:1px solid #d4e0ed;margin-top:15px;padding-top:8px}.calendar-agenda p{white-space:pre-wrap}.calendar-agenda a{color:#0a5198;text-decoration:underline}.entry-notes{margin-top:20px}.entry-notes textarea{line-height:1.7;background:#fffdf4}.entry-notes small{font-weight:400;color:#475e77}
 @media(max-width:600px){.ghop-reports .calendar-days button{height:46px;padding:3px}.calendar-actions button{padding:7px}.service-calendar{padding:12px}.service-calendar header h2{font-size:20px}}
 
 .report-tabs { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin: 12px 0 24px; }
 .ghop-reports .report-tabs button[aria-pressed="false"] { background:white; color:#173552; border:1px solid #c9b184; }
 
 .profile-form fieldset,.highlights fieldset{min-width:0}
-.profile-form fieldset h2{margin:26px 0 8px;border-top:1px solid #e2dcca;padding-top:18px}
+.profile-form fieldset h2{margin:26px 0 8px;border-top:1px solid #d4e0ed;padding-top:18px}
 .profile-form fieldset p,.highlights p,.highlight-banner p{line-height:1.55;margin:8px 0 16px}
 .highlights,.highlight-banner{max-width:810px;margin:24px auto;overflow-wrap:anywhere}
-.highlight-banner,.highlights .highlight-route{background:#f7f5ec;border-left:4px solid #bc9041;padding:18px}
-.highlights article{border-top:1px solid #d2c6ae;padding:18px 0}
-.highlights small,.highlights a,.highlight-banner a{color:#21564b;font-weight:bold}
+.highlight-banner,.highlights .highlight-route{background:#f7f5ec;border-left:4px solid #edb541;padding:18px}
+.highlights article{border-top:1px solid #d4e0ed;padding:18px 0}
+.highlights small,.highlights a,.highlight-banner a{color:#0a5198;font-weight:bold}
 .highlights .highlight-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .highlights .highlight-actions button{margin:0;padding:10px 12px}
-.highlights button[aria-pressed=false],.highlights button.sunday{background:#f3f5f4;color:#153754;border:1px solid #ccd6d7}
-.highlights button[aria-pressed=true]{background:#153f36;box-shadow:inset 0 -3px #d6b564}
+.highlights button[aria-pressed=false],.highlights button.sunday{background:#f5f8fd;color:#153754;border:1px solid #d4e0ed}
+.highlights button[aria-pressed=true]{background:#062e61;box-shadow:inset 0 -3px #ffcf63}
 .highlights button.sunday{margin:10px 0 20px}
 .highlights label.highlight-check{display:flex;align-items:flex-start;gap:10px;margin-top:18px}
 .highlights .highlight-check input{width:18px;height:18px;flex-shrink:0}
 .highlights button:disabled{opacity:.55}
-.highlights [role=status]{color:#164d3e;font-weight:bold}
+.highlights [role=status]{color:#062e61;font-weight:bold}
 @media(max-width:480px){.highlights .report-card,.profile-form{padding:16px}.highlights input[type=date],.profile-form input[type=date]{width:100%;box-sizing:border-box}}
+
+.login-loading { align-content:center; gap:16px; }
+.ghop-reports {
+  --accent:#10569d;
+  --accent-strong:#062e61;
+  --accent-soft:#e6f1fc;
+  --gutter:clamp(16px,4vw,48px);
+  padding-top:0;
+  border-radius:0;
+  background:#f5f8fd;
+}
+.ghop-reports .ministry-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-inline:calc(-1 * var(--gutter));
+  padding:18px var(--gutter);
+  background:linear-gradient(112deg,#061f43,#073870 78%,#0f4a8d);
+  border-bottom:3px solid #efb637;
+}
+.ministry-header .ministry-brand {
+  display:flex;
+  align-items:center;
+  gap:15px;
+  color:white;
+  text-decoration:none;
+  font:500 24px/1.1 Georgia,serif;
+}
+.ministry-brand img { flex:none; border-radius:50%; }
+.ghop-reports .ministry-header button {
+  border:1px solid #aec8e5;
+  background:transparent;
+  color:white;
+  white-space:nowrap;
+  font-size:14px;
+}
+.ghop-reports .ministry-header button:hover { background:#174f88; }
+.ghop-reports > nav {
+  margin-inline:calc(-1 * var(--gutter));
+  padding:8px var(--gutter);
+  background:white;
+  border-bottom:1px solid #d4e0ed;
+  gap:4px 16px;
+}
+.ghop-reports > nav:empty { display:none; }
+.ghop-reports > nav a {
+  color:#163c67;
+  font-weight:600;
+  padding:10px 0;
+  border-bottom:3px solid transparent;
+  text-decoration:none;
+}
+.ghop-reports > nav a:is(:hover,[aria-current="page"]) {
+  border-color:#e8aa27;
+  color:#064f99;
+}
+.ghop-reports :is(input,select,textarea) { accent-color:#08498b; }
+.ghop-reports :focus-visible,.welcome button:focus-visible {
+  outline:3px solid #3386d1;
+  outline-offset:3px;
+}
+.ghop-reports .ministry-header :focus-visible { outline-color:#ffce61; }
+.ghop-reports .department-tiles .pastoral-tile svg { color:#ffcf63; }
+.ghop-reports .report-kpis strong { color:#084987; }
+@media(max-width:640px) {
+  .ghop-reports .ministry-header { padding-block:14px; }
+  .ministry-header .ministry-brand { gap:9px; font-size:clamp(15px,4.5vw,20px); }
+  .ministry-brand img { width:50px; height:50px; }
+  .ghop-reports .ministry-header button { padding:10px; }
+  .ghop-reports > nav { flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; }
+}

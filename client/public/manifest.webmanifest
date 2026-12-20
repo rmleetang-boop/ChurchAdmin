@@ -1,11 +1,17 @@
 {
-  "name": "God's House of Prayer (GHOP)",
+  "name": "God’s House of Prayer Ministries",
   "short_name": "GHOP",
   "description": "Stay connected to your church family, declare attendance, and give with confidence.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "theme_color": "#062e61",
   "orientation": "any",
-  "icons": []
+  "icons": [
+    {
+      "src": "/ghop-emblem.png?v=navy",
+      "sizes": "256x256",
+      "type": "image/png"
+    }
+  ]
 }

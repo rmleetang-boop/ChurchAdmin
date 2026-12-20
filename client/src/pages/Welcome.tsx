@@ -80,14 +80,14 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
         <div className="ministry-intro">
           <img
             className="ministry-seal"
-            src="/ghop-emblem.png"
+            src="/ghop-emblem.png?v=navy"
             alt="God’s House of Prayer Ministries emblem"
           />
           <p className="welcome-kicker">Welcome to</p>
           <h1>
             God’s House of
             <br />
-            <em>Prayer</em> Ministry
+            <em>Prayer</em> Ministries
           </h1>
           <p className="pastor-greeting">
             Pastor Daniel and Pastor Phiwe welcome you.

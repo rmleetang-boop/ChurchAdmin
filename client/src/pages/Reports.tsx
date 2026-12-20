@@ -498,47 +498,51 @@ export default function Reports() {
     retry: false,
   });
   const path = window.location.pathname;
-  if (auth.loading) return <main className="login-loading" role="status">Opening your workspace…</main>;
+  if (auth.loading) return <main className="login-loading" role="status"><img src="/ghop-emblem.png?v=navy" width="84" height="84" alt="God’s House of Prayer Ministries" />Opening your workspace…</main>;
   if (!auth.user) return <Welcome onLogin={() => { void auth.refresh(); }} />;
   return (
     <main className="ghop-reports">
-      <nav>
-        <img width="48" height="48" src="/ghop-emblem.png" alt="GHOP"/>
-        <span>God’s House of Prayer Ministries</span>
-        {(ownerSetup.data || access.data?.pastor) && <a href="/setup">Church setup</a>}
-        {profile.data && (
-          <>
-            <a href="/profile">My profile</a>
-            <a href="/">Workspaces</a>
-            {auth.user.designation === "Technical administrator" && <a href="/departments">Technical administration</a>}
-            <a href="/member">Member workspace</a>
-            <HighlightLink />
-            {access.data &&
-              (access.data.pastor ||
-                Object.values(access.data.roles).includes("Leader")) && (
-                <a href="/permissions">Team permissions</a>
-              )}
-            {access.data?.pastor && (
-              <>
-                {auth.user.role === "admin" && (
-                  <>
-                    <a href="/departments">Departments</a>
-                    <a href="/care">Care inbox</a>
-                  </>
-                )}
-                <a href="/records">Member records</a>
-                <a href="/sermons">Sermons</a>
-                <a href="/whatsapp-automation">WhatsApp</a>
-              </>
-            )}
-          </>
-        )}
+      <header className="ministry-header">
+        <a href="/" className="ministry-brand">
+          <img width="68" height="68" src="/ghop-emblem.png?v=navy" alt="" />
+          <span>God’s House of<br />Prayer Ministries</span>
+        </a>
         {auth.user && (
           <button
             onClick={() => void auth.logout().then(() => location.reload())}
           >
             Sign out
           </button>
+        )}
+      </header>
+      <nav aria-label="Ministry navigation">
+        {(ownerSetup.data || access.data?.pastor) && <a href="/setup" aria-current={path === "/setup" ? "page" : undefined}>Church setup</a>}
+        {profile.data && (
+          <>
+            <a href="/profile" aria-current={path === "/profile" ? "page" : undefined}>My profile</a>
+            <a href="/" aria-current={path === "/" ? "page" : undefined}>Workspaces</a>
+            {auth.user.designation === "Technical administrator" && <a href="/departments" aria-current={path === "/departments" ? "page" : undefined}>Technical administration</a>}
+            <a href="/member" aria-current={path === "/member" ? "page" : undefined}>Member workspace</a>
+            <HighlightLink />
+            {access.data &&
+              (access.data.pastor ||
+                Object.values(access.data.roles).includes("Leader")) && (
+                <a href="/permissions" aria-current={path === "/permissions" ? "page" : undefined}>Team permissions</a>
+              )}
+            {access.data?.pastor && (
+              <>
+                {auth.user.role === "admin" && (
+                  <>
+                    <a href="/departments" aria-current={path === "/departments" ? "page" : undefined}>Departments</a>
+                    <a href="/care" aria-current={path === "/care" ? "page" : undefined}>Care inbox</a>
+                  </>
+                )}
+                <a href="/records" aria-current={path === "/records" ? "page" : undefined}>Member records</a>
+                <a href="/sermons" aria-current={path === "/sermons" ? "page" : undefined}>Sermons</a>
+                <a href="/whatsapp-automation" aria-current={path === "/whatsapp-automation" ? "page" : undefined}>WhatsApp</a>
+              </>
+            )}
+          </>
         )}
       </nav>
       {profile.data && <ClaimInvitation />}
