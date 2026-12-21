@@ -9,7 +9,7 @@ try {
   await migrate(drizzle(connection), { migrationsFolder: "./drizzle" });
   // Idempotently reserve access. Only private setup can bind each identity.
   await connection.query(`INSERT INTO ministry_access (id, scope, email, role)
-    VALUES ('principal-daniel','Pastor Daniel','danieltkatshing@gmail.com','Principal'),
+    VALUES ('principal-daniel','Apostle Daniel Kaching','danieltkatshing@gmail.com','Principal'),
            ('principal-pway','Pastor Phiwe','ghoppastorphiwe@gmail.com','Principal'),
            ('principal-ministry','Pastor Phiwe','ghopministries5@gmail.com','Principal'),
            ('technical-ghop','Technical administrator','rmleetang@gmail.com','Technical')

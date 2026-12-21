@@ -48,7 +48,7 @@ export default function MemberHome() {
   }
   return (
     <>
-      <h1>Member workspace</h1>
+      <h1>Member workspace</h1><p><a href="/services">My duties and availability →</a></p>
       <section className="report-card highlight-banner">
         <h2>Something to share?</h2>
         <p>Request time to testify on Sunday or let the church know about a birthday, anniversary or graduation.</p>

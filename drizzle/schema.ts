@@ -268,3 +268,28 @@ export const highlights = mysqlTable("member_highlights", {
   status: varchar("status",{length:24}).notNull().default("New"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, t => [index("highlights_member").on(t.memberId),index("highlights_inbox").on(t.team,t.status,t.serviceDay)]);
+
+export const roster = mysqlTable("ghop_roster",{
+ id:int("id").autoincrement().primaryKey(),
+ team:varchar("team",{length:40}).notNull(),
+ memberId:int("member_id").notNull(),
+ active:int("active").notNull().default(1),
+},t=>[uniqueIndex("roster_person").on(t.team,t.memberId), index("roster_member").on(t.memberId)]);
+const serviceFields = () => ({
+ id:int("id").autoincrement().primaryKey(),
+ rosterId:int("roster_id").notNull(),
+ day:varchar("service_day",{length:10}).notNull(),
+ service:varchar("service",{length:120}).notNull(),
+});
+export const roll=mysqlTable("ghop_roll",{
+ ...serviceFields(),
+ availability:varchar("availability",{length:24}).notNull().default("Unknown"),
+ attendance:varchar("attendance",{length:24}).notNull().default("Unmarked"),
+},t=>[uniqueIndex("session_person").on(t.rosterId,t.day,t.service),index("roll_day").on(t.day)]);
+export const duties=mysqlTable("ghop_duties",{
+ ...serviceFields(), time:varchar("start_time",{length:5}).notNull(),
+ task:varchar("task",{length:150}).notNull(),
+ status:varchar("status",{length:24}).notNull().default("Assigned"),
+ mail:varchar("mail",{length:24}).notNull().default("Queued"),
+ retryAt:int("retry_at").notNull().default(0),
+},t=>[index("duty_day").on(t.day,t.rosterId),index("scheduled_mail").on(t.mail,t.retryAt)]);

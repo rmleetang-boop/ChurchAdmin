@@ -1,0 +1,17 @@
+.svc {max-width:1080px;margin:auto;overflow-wrap:anywhere}
+.svc .report-card {box-shadow:0 6px 20px #103b6710}
+.svc .report-grid{margin:14px 0}
+.svc .report-grid label{min-width:0}
+.svc button{margin:10px 10px 0 0;font-size:15px;font-weight:600}
+.svc button:disabled{opacity:.48;cursor:default}
+.ghop-reports .svc button.remove{color:#803222;background:#fff1ea}
+.svc .svc-actions{margin-bottom:22px}
+.svc .svc-actions button:last-child{background:#0b5289;border-bottom:3px solid #eab539}
+.svc .roll-line{padding:15px 0;border-top:1px solid #d4e0ed;line-height:1.65;white-space:pre-wrap}
+.svc .report-kpis{gap:10px}
+.svc .report-kpis>div{padding:15px;margin:4px 0}
+.svc [role=alert]{color:#942500}
+.svc [role=status]{color:#09643d}
+.svc select,.svc input{min-width:0;width:100%;font:inherit}
+@media print{.ghop-reports nav,.ghop-reports>details,.ghop-reports button,.no-print{display:none!important}.svc .roll-line,.svc .report-kpis>div{break-inside:avoid}.svc .report-card{box-shadow:none}.ghop-reports{background:white}}
+

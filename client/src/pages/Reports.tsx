@@ -1,3 +1,4 @@
+import ServiceTeams from "./ServiceTeams";
 import Highlights, { HighlightLink } from "./Highlights";
 import { Setup, TeamManagement, ClaimInvitation } from "./TeamSetup";
 import type { Rights } from "@shared/access";
@@ -263,7 +264,7 @@ function Workspace({
       </section>
     );
   if (!choice) return <section className="department-home">
-    <h1>Your workspace</h1><p>Select a department to open its reports.</p>
+    <h1>Your workspace</h1><p><a href="/services">Service teams and Sunday reports →</a></p><p>Select a department to open its reports.</p>
     <div className="department-tiles">
       {pastor && <button className="pastoral-tile" onClick={()=>setChoice("Overview")}><LayoutDashboard/><span>Pastoral dashboard<small>Church-wide reports</small></span><ArrowUpRight/></button>}
       {!pastor && permitted.length>1 && <button className="pastoral-tile" onClick={()=>navigate("Integrated")}><LayoutDashboard/><span>Integrated dashboard<small>Compare accessible departments</small></span><ArrowUpRight/></button>}
@@ -305,7 +306,8 @@ function Workspace({
         </label>
       </header>
       <h1>{team ? team + " department" : choice === "Integrated" ? "Integrated dashboard" : "Pastoral dashboard"}</h1>
-      {team && <div className="report-tabs"><button aria-pressed={tab==="dashboard"} onClick={()=>setTab("dashboard")}>Reporting dashboard</button>{canWrite && <button aria-pressed={tab==="entry"} onClick={()=>setTab("entry")}>Data entry</button>}{!rights.roles[team] && !pastor && <small>Shared dashboard · Read only</small>}</div>}
+      {(pastor || (team && rights.roles[team]==="Leader")) && <p><a href={"/services?team="+encodeURIComponent(team||"All")+"&day="+day+"&report=1"}>Team roster &amp; automatic service report →</a></p>}
+        {team && <div className="report-tabs"><button aria-pressed={tab==="dashboard"} onClick={()=>setTab("dashboard")}>Reporting dashboard</button>{canWrite && <button aria-pressed={tab==="entry"} onClick={()=>setTab("entry")}>Data entry</button>}{!rights.roles[team] && !pastor && <small>Shared dashboard · Read only</small>}</div>}
       {tab==="entry" && canWrite && <ReportCalendar day={day} today={today()} entries={query.data??[]} canWrite onDay={setDay} loading={query.isLoading} failed={query.isError}/>}
       {tab==="dashboard" && (<>
       {query.isLoading ? (
@@ -524,6 +526,7 @@ export default function Reports() {
             {auth.user.designation === "Technical administrator" && <a href="/departments" aria-current={path === "/departments" ? "page" : undefined}>Technical administration</a>}
             <a href="/member" aria-current={path === "/member" ? "page" : undefined}>Member workspace</a>
             <HighlightLink />
+            <a href="/services" aria-current={path==="/services"?"page":undefined}>Service teams</a>
             {access.data &&
               (access.data.pastor ||
                 Object.values(access.data.roles).includes("Leader")) && (
@@ -548,7 +551,7 @@ export default function Reports() {
       {profile.data && <ClaimInvitation />}
       {profile.isError ? <section className="report-card" role="alert"><p>{profile.error.message}</p><button onClick={()=>void profile.refetch()}>Try again</button></section> : profile.isPending ? <p>Opening your profile…</p> : !profile.data || path === "/profile" ? (
         <ProfileForm profile={profile.data} email={auth.user.email ?? ""} onSaved={async()=>{await profile.refetch();}}/>
-      ) : path === "/highlights" ? <Highlights /> : path === "/setup" && (ownerSetup.data || access.data?.pastor) ? (
+      ) : path === "/services" && access.data ? <ServiceTeams rights={access.data}/> : path === "/highlights" ? <Highlights /> : path === "/setup" && (ownerSetup.data || access.data?.pastor) ? (
         <Setup apply={ownerSetup.data === true} />
       ) : auth.user.designation === "Technical administrator" && ["/","/departments"].includes(path) ? <><h1>Technical administration</h1><DepartmentsPage scope="global" onScope={()=>{}}/></> : access.data?.pastor && path === "/records" ? <MemberLookup/> : path === "/member" ? (
         <MemberHome />

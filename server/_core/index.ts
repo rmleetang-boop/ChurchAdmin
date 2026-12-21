@@ -1,3 +1,4 @@
+import { flushDuties } from "../dutyMail";
 import "dotenv/config";
 import { flushRegistrationMail } from "../registrationMail";
 import express from "express";
@@ -43,6 +44,8 @@ async function startServer() {
   server.listen(port, "0.0.0.0", () => {
     if (process.env.NODE_ENV === "production") {
       void flushRegistrationMail();
+      void flushDuties();
+      setInterval(flushDuties, 60000).unref();
       setInterval(flushRegistrationMail, 60000).unref();
     }
     console.log(`Server running on http://localhost:${port}/`);
