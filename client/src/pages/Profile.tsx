@@ -70,7 +70,7 @@ export default function ProfileForm({
           ? "Update your personal details here."
           : "Create your member profile to open your workspace."}{" "}
         {!profile && "Your full name and cellphone number are required. We’ll email your full name, cellphone number and verified email address to GHOP administrators when you register. "}
-        Apostle Daniel Kaching and Pastor Phiwe can view your profile.
+        Apostle Daniel Katching and Pastor Phiwe can view your profile.
       </p>
       <fieldset disabled={save.isPending}>
         <h2>Contact details</h2>

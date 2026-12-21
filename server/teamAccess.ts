@@ -36,9 +36,9 @@ export async function rightsFor(openId: string): Promise<Rights> {
     .from(ministryAccess)
     .where(eq(ministryAccess.openId, openId));
   const designated = openId.startsWith("ghop:") ? designation(await getUserByOpenId(openId)) : undefined;
-  const rights: Rights = { pastor: designated === "Apostle Daniel Kaching" || designated === "Pastor Phiwe", roles: {} };
+  const rights: Rights = { pastor: designated === "Apostle Daniel Katching" || designated === "Pastor Phiwe", roles: {} };
   for (const row of rows) {
-    if ((principals.some(p => p === row.scope) || row.scope === "Pastor Pway" || row.scope === "Pastor Daniel") && row.role === "Principal")
+    if ((principals.some(p => p === row.scope) || row.scope === "Pastor Pway" || row.scope === "Pastor Daniel" || row.scope === "Apostle Daniel Kaching") && row.role === "Principal")
       rights.pastor = true;
     if (teams.includes(row.scope as Team) && roles.includes(row.role as Role))
       rights.roles[row.scope as Team] = row.role as Role;

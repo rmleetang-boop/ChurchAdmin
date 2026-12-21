@@ -90,7 +90,7 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
             <em>Prayer</em> Ministries
           </h1>
           <p className="pastor-greeting">
-            Apostle Daniel Kaching and Pastor Phiwe welcome you.
+            Apostle Daniel Katching and Pastor Phiwe welcome you.
           </p>
         </div>
         <footer>
