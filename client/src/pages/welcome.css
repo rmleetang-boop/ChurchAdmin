@@ -18,3 +18,5 @@
 /* Keep headings legible over the welcome gradient and light workspaces. */
 .welcome .ministry-intro h1 { color:#fff !important; }
 .welcome .login-panel h2, .ghop-reports :is(h1,h2,h3) { color:#062e61; }
+
+.login-panel select {width:100%;background:white;color:#172e46;border:1px solid #a1b0bf;border-radius:10px;font-size:16px;padding:12px;margin:6px 0}

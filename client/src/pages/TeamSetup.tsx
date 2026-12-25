@@ -1,5 +1,6 @@
+import WorkerPicker from "./WorkerPicker";
 import { useState, type FormEvent } from "react";
-import ReportSharing from "./ReportSharing";
+
 import { trpc } from "@/lib/trpc";
 import {
   principals,
@@ -23,6 +24,7 @@ function initialPlan(): Plan {
   }
 }
 function Tickets({ items }: { items: Ticket[] }) {
+  const [copied,setCopied]=useState("");
   if (!items.length) return null;
   return (
     <section className="report-card">
@@ -35,7 +37,9 @@ function Tickets({ items }: { items: Ticket[] }) {
         <p key={t.code}>
           {t.scope} · {t.email}
           <br />
-          <code style={{ overflowWrap: "anywhere" }}>{t.code}</code>
+          <code style={{ overflowWrap: "anywhere" }}>{t.code}</code>{" "}
+          <button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(t.code);setCopied(t.code)}catch{setCopied("manual")}}}>{copied===t.code?"Copied":"Copy code"}</button>
+          {copied==="manual"&&<span> Select the code and copy it manually.</span>}
         </p>
       ))}
     </section>
@@ -82,15 +86,12 @@ function GrantForm({
             ))}
           </select>
         </label>
-        <label>
-          Team member email
-          <input type="email" name="email" required maxLength={254} />
-        </label>
+        <WorkerPicker/>
         <label>
           Department role
           <select name="role">
             {roles
-              .filter(r => !leader || r !== "Leader")
+              .filter(r => r !== "Viewer" && (!leader || r !== "Leader"))
               .map(r => (
                 <option key={r}>{r}</option>
               ))}
@@ -260,6 +261,7 @@ export function TeamManagement({ rights }: { rights: Rights }) {
   const roster = trpc.teamAccess.roster.useQuery(undefined, {
     enabled: allowed.length > 0,
   });
+  const retrieve=trpc.teamAccess.retrieve.useMutation();
   const grant = trpc.teamAccess.grant.useMutation(),
     revoke = trpc.teamAccess.revoke.useMutation();
   const [tickets, setTickets] = useState<Ticket[]>([]),
@@ -268,33 +270,39 @@ export function TeamManagement({ rights }: { rights: Rights }) {
     return <p>Team management is available to your department leader.</p>;
   return (
     <>
-      <h1>{rights.pastor ? "Church permissions" : "Department permissions"}</h1>
-      {rights.pastor && <ReportSharing/>}
+      <h1>Role assignments</h1>
+      <p>Choose a worker and department. The worker activates their role with a private code. Changing roles replaces previous department access pending confirmation.</p>
       <section className="report-card">
         <GrantForm
           allowed={allowed}
           leader={!rights.pastor}
           save={async a => {
+            const existing=roster.data?.find(r=>r.team===a.team&&r.email===a.email);
+            if(existing?.active && existing.role!==a.role && !window.confirm("Replace "+existing.role+" with "+a.role+"? Access will pause until the new code is claimed."))return;
+            if(existing&&!existing.active&&!window.confirm("Replace the pending invitation and invalidate its code?"))return;
             setTickets(await grant.mutateAsync(a));
             await roster.refetch();
             setMsg("Assignment saved.");
           }}
         />
       </section>
-      <Tickets items={tickets} />
+      <div id="private-codes"><Tickets items={tickets} /></div>
       <section className="report-card">
         <h2>Team access</h2>
         {roster.error && <p>{roster.error.message}</p>}
+        {retrieve.error&&<p role="alert">{retrieve.error.message}</p>}
         {roster.data?.map(a => (
           <p key={a.id}>
-            {a.team} · {a.email} · {a.role} · {a.active ? "Active" : "Invited"}{" "}
+            {a.team} · {a.email} · {a.role} · {a.active ? "Active" : "Pending"}{" "}
+            {!a.active && a.role!=="Principal" && (rights.pastor||a.role!=="Leader") &&
+              <button disabled={retrieve.isPending} onClick={()=>retrieve.mutate(a.id,{onSuccess:t=>{setTickets([t]);requestAnimationFrame(()=>document.getElementById("private-codes")?.scrollIntoView({block:"center"}));setMsg("Code shown under Private invitations.");}})}>Show code</button>}{" "}
             {a.role !== "Principal" &&
               (rights.pastor || a.role !== "Leader") && (
                 <button
                   disabled={revoke.isPending}
                   onClick={async () => {
                     try {
-                      await revoke.mutateAsync(a.id);
+                      await revoke.mutateAsync(a.id);setTickets([]);
                       await roster.refetch();
                       setMsg("Access removed.");
                     } catch (e) {

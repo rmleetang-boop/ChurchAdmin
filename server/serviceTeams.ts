@@ -25,6 +25,12 @@ const change=z.discriminatedUnion("action",[
 function fail(message:string):never{throw new TRPCError({code:"BAD_REQUEST",message});}
 const columns={id:r.id,team:r.team,memberId:r.memberId,active:r.active,name:profiles.fullName};
 export const serviceRouter=router({
+ upcoming:auth.query(async({ctx})=>{
+  if(!(await rightsFor(ctx.user.openId)).pastor)throw forbidden();
+  return (await database()).selectDistinct({day:d.day,time:d.time,service:d.service,team:r.team})
+    .from(d).innerJoin(r,eq(r.id,d.rosterId)).where(and(gte(d.day,localDay()),eq(d.status,"Assigned")))
+    .orderBy(d.day,d.time).limit(8);
+ }),
  mine:auth.query(async({ctx})=>{
   const db=await database();
   return db.select({duty:d,team:r.team}).from(d).innerJoin(r,eq(r.id,d.rosterId))
@@ -54,7 +60,7 @@ export const serviceRouter=router({
    if(input.action==="add"){
     if(!manages(input.team))throw forbidden();
     const matches=await tx.select({id:users.id,method:users.loginMethod,open:users.openId}).from(users)
-     .innerJoin(profiles,eq(users.id,profiles.userId)).where(eq(users.email,input.email));
+     .innerJoin(profiles,eq(users.id,profiles.userId)).where(and(eq(users.email,input.email),eq(users.membership,"worker")));
     const verified=matches.filter(x=>x.open.startsWith("ghop:")&&x.method?.startsWith("otp:"));
     if(verified.length!==1)fail("Ask the member to verify this email and complete My profile first.");
     await tx.insert(r).values({team:input.team,memberId:verified[0].id}).onDuplicateKeyUpdate({set:{active:1}});

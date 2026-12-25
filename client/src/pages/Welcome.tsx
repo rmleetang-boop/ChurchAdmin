@@ -9,6 +9,7 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
   const [visible, setVisible] = useState(false);
   type Mode = "login" | "register" | "reset";
   const [mode, setMode] = useState<Mode>("login");
+  const [membership,setMembership]=useState<""|"worker"|"member">("");
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState("");
@@ -50,7 +51,8 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
     setMessage("");
     try {
       if (sent) {
-        await register.mutateAsync({email,password,code:String(values.get("code") ?? "")});
+        if(mode==="register"&&!membership)throw new Error("Select your church membership.");
+        await register.mutateAsync({email,password,membership:mode==="reset"?"reset":membership||"member",code:String(values.get("code") ?? "")});
         change("login", "Password saved. If needed, sign in with your new password.");
       }
       await login.mutateAsync({email,password});
@@ -106,6 +108,15 @@ export default function Welcome({ onLogin }: { onLogin: () => void }) {
           <p className="welcome-kicker">Ministry workspace</p>
           <h2>{titles[mode]}</h2>
           <p className="login-intro">{hint}</p>
+          {mode==="register" && <>
+            <label htmlFor="membership">I am a</label>
+            <select id="membership" required disabled={sent||busy} value={membership} onChange={e=>setMembership(e.target.value as typeof membership)}>
+              <option value="">Choose one</option>
+              <option value="member">Church Member</option>
+              <option value="worker">Church Worker</option>
+            </select>
+            <small>Workers can be assigned duties. Department access requires approval.</small>
+          </>}
           <label htmlFor="email">Email address</label>
           <div className="login-input">
             <Mail size={18} />

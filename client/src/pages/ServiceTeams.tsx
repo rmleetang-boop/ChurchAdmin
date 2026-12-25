@@ -1,3 +1,4 @@
+import WorkerPicker from "./WorkerPicker";
 import {useState} from "react";
 import {trpc} from "@/lib/trpc";
 import {teams,type Team} from "@shared/reports";
@@ -97,9 +98,9 @@ export default function ServiceTeams({rights}:{rights:Rights}){
    {save.error&&<p role="alert" className="team-error">{save.error.message}</p>}{notice&&<p role="status">{notice}</p>}
   </div>
   {query.isError?<p role="alert">Could not load this team. Check access and refresh.</p>:!data?<p>Loading team…</p>:report?<DailyReport data={data} day={day} scope={scope}/>:<>
-   {!me&&scope!=="All"&&<form className="report-card" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;void change({action:"add",team:scope,email:String(new FormData(form).get("email"))},form);}}>
-    <h2>{scope} roster</h2><p>Add a registered member by email. Report permissions stay separate.</p>
-    <label>Member email<input name="email" required type="email" /></label><button disabled={save.isPending}>Add member</button>
+   {!me&&<form className="report-card" onSubmit={e=>{e.preventDefault();const form=e.currentTarget;void change({action:"add",team:scope,email:String(new FormData(form).get("email"))},form);}}>
+    <h2>{scope} roster</h2><p>Select a worker for this roster. Report permissions stay separate.</p>
+    <WorkerPicker key={scope+save.submittedAt}/><button disabled={save.isPending}>Add member</button>
    </form>}
    <label>Service or activity<input list="services" value={service} maxLength={120} onChange={e=>setService(e.target.value)}/></label>
    <datalist id="services">{choices.map(c=><option key={c}>{c}</option>)}</datalist>

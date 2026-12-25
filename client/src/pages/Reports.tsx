@@ -1,3 +1,5 @@
+import ReportImport from "./ReportImport";
+import ReportSharing from "./ReportSharing";
 import ServiceTeams from "./ServiceTeams";
 import Highlights, { HighlightLink } from "./Highlights";
 import { Setup, TeamManagement, ClaimInvitation } from "./TeamSetup";
@@ -149,6 +151,16 @@ function ReportForm({
   return (
     <form className="report-card" id="report-entry" onSubmit={save}>
       <h2>New {team} report</h2>
+      <ReportImport team={team} apply={({day:date,activity:name,received,spent,needs,next,...other})=>{
+        if(date)onDay(date);
+        if(name&&!activity){setService("custom");setCustom(name)}
+        const form=document.getElementById("report-entry") as HTMLFormElement;
+        for(const [field,value] of Object.entries({received,spent,needs,next})){
+          const element=form.elements.namedItem(field) as HTMLInputElement;
+          if(value&&!element.value)element.value=value;
+        }
+        setDetails(current=>({...current,...Object.fromEntries(Object.entries(other).filter(([k])=>!current[k]))}));
+      }}/>
       <fieldset disabled={submit.isPending}>
         <div className="report-grid">
           <label>
@@ -242,7 +254,8 @@ function Workspace({
   permitted: Team[];
   rights: Rights;
 }) {
-  const [choice, setChoice] = useState<Team | "Overview" | "Integrated">();
+  const [choice, setChoice] = useState<Team | "Overview" | "Integrated" | undefined>(pastor && window.location.pathname!=="/workspaces" ? "Overview":undefined);
+  const upcoming=trpc.service.upcoming.useQuery(undefined,{enabled:pastor});
   const [tab,setTab]=useState<"dashboard"|"entry">("dashboard");
   function navigate(next: typeof choice) { setChoice(next); setTab("dashboard"); }
   const [day,setDay]=useState(today);
@@ -287,7 +300,7 @@ function Workspace({
             value={choice}
             onChange={e => navigate(e.target.value as typeof choice)}
           >
-            {pastor && <option>Overview</option>}{!pastor && permitted.length>1 && <option>Integrated</option>}
+            {pastor && <option>Overview</option>}{permitted.length>1 && <option>Integrated</option>}
             {permitted.map(t => (
               <option key={t}>{t}</option>
             ))}
@@ -353,6 +366,16 @@ function Workspace({
               return <div key={f}><small>{f}</small><strong>{values.length ? (moneyFields.has(f)?currency(Math.round(total*100)):total) : "—"}</strong></div>;
             })}
           </div>}
+          {choice==="Overview" && <>
+            <div className="pastoral-actions"><strong>{reported.size} of {teams.length} departments reported</strong>
+            <button onClick={()=>navigate("Integrated")}>Compare departments</button>
+            <button onClick={()=>navigate(undefined)}>Open a department</button></div>
+            <section className="report-card"><h2>Upcoming services and duties</h2>
+            {upcoming.isLoading?"Loading schedule…":upcoming.error?"Schedule unavailable.":!upcoming.data?.length?"No upcoming duties assigned.":upcoming.data.map(item=>
+              <p key={JSON.stringify(item)}><a href={"/services?team="+encodeURIComponent(item.team)+"&day="+item.day}>{item.day} · {item.time} · {item.service} · {item.team}</a></p>)}
+            </section>
+            <ReportCalendar day={day} today={today()} entries={rows.map(r=>({...r,activity:r.team+" · "+r.activity}))} canWrite={false} onDay={setDay} loading={false} failed={false}/>
+          </>}
           {choice==="Overview" && (
             <section className="report-card">
               <h2>Awaiting a report</h2>
@@ -518,22 +541,24 @@ export default function Reports() {
         )}
       </header>
       <nav aria-label="Ministry navigation">
-        {(ownerSetup.data || access.data?.pastor) && <a href="/setup" aria-current={path === "/setup" ? "page" : undefined}>Church setup</a>}
+        {ownerSetup.data && <a href="/setup" aria-current={path === "/setup" ? "page" : undefined}>Church setup</a>}
         {profile.data && (
           <>
             <a href="/profile" aria-current={path === "/profile" ? "page" : undefined}>My profile</a>
-            <a href="/" aria-current={path === "/" ? "page" : undefined}>Workspaces</a>
+            {access.data?.pastor&&<a href="/" aria-current={path==="/"?"page":undefined}>Pastoral dashboard</a>}
+            <a href={access.data?.pastor?"/workspaces":"/"}>Workspaces</a>
             {auth.user.designation === "Technical administrator" && <a href="/departments" aria-current={path === "/departments" ? "page" : undefined}>Technical administration</a>}
             <a href="/member" aria-current={path === "/member" ? "page" : undefined}>Member workspace</a>
             <HighlightLink />
-            <a href="/services" aria-current={path==="/services"?"page":undefined}>Service teams</a>
+            <a href="/services" aria-current={path==="/services"?"page":undefined}>{access.data?.pastor||Object.values(access.data?.roles??{}).includes("Leader")?"Duty assignments":"Service teams"}</a>
             {access.data &&
               (access.data.pastor ||
                 Object.values(access.data.roles).includes("Leader")) && (
-                <a href="/permissions" aria-current={path === "/permissions" ? "page" : undefined}>Team permissions</a>
+                <a href="/permissions" aria-current={path === "/permissions" ? "page" : undefined}>Role assignments</a>
               )}
             {access.data?.pastor && (
               <>
+                <a href="/views" aria-current={path==="/views"?"page":undefined}>View permissions</a>
                 {auth.user.role === "admin" && (
                   <>
                     <a href="/departments" aria-current={path === "/departments" ? "page" : undefined}>Departments</a>
@@ -551,7 +576,7 @@ export default function Reports() {
       {profile.data && <ClaimInvitation />}
       {profile.isError ? <section className="report-card" role="alert"><p>{profile.error.message}</p><button onClick={()=>void profile.refetch()}>Try again</button></section> : profile.isPending ? <p>Opening your profile…</p> : !profile.data || path === "/profile" ? (
         <ProfileForm profile={profile.data} email={auth.user.email ?? ""} onSaved={async()=>{await profile.refetch();}}/>
-      ) : path === "/services" && access.data ? <ServiceTeams rights={access.data}/> : path === "/highlights" ? <Highlights /> : path === "/setup" && (ownerSetup.data || access.data?.pastor) ? (
+      ) : path === "/services" && access.data ? <ServiceTeams rights={access.data}/> : path === "/highlights" ? <Highlights /> : path === "/setup" && ownerSetup.data ? (
         <Setup apply={ownerSetup.data === true} />
       ) : auth.user.designation === "Technical administrator" && ["/","/departments"].includes(path) ? <><h1>Technical administration</h1><DepartmentsPage scope="global" onScope={()=>{}}/></> : access.data?.pastor && path === "/records" ? <MemberLookup/> : path === "/member" ? (
         <MemberHome />
@@ -567,7 +592,7 @@ export default function Reports() {
         <Sermons />
       ) : access.data?.pastor && path === "/whatsapp-automation" ? (
         <WhatsAppAutomation />
-      ) : access.data && path === "/permissions" ? (
+      ) : access.data?.pastor && path==="/views" ? <><h1>View permissions</h1><ReportSharing/></> : access.data && path === "/permissions" ? (
         <TeamManagement rights={access.data} />
       ) : access.data && !access.data.pastor && !access.data.teams.length ? <MemberHome /> : access.data ? (
         <Workspace
@@ -581,4 +606,3 @@ export default function Reports() {
     </main>
   );
 }
-

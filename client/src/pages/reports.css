@@ -221,3 +221,10 @@
   .ghop-reports .ministry-header button { padding:10px; }
   .ghop-reports > nav { flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; }
 }
+
+.worker-picker {min-width:0;display:grid;gap:10px}
+.worker-picker select,.worker-picker input {width:100%;min-width:0;max-width:100%}
+.pastoral-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}
+.pastoral-actions strong {margin-right:auto}
+.ghop-reports .report-card p {overflow-wrap:anywhere}
+.report-import {background:#f5f7fa;padding:16px;margin-bottom:20px;border-left:3px solid #bc964e;border-radius:8px}.report-import button{margin:4px}

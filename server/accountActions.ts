@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { upsertUser } from "./db";
 import { database } from "./teamAccess";
 import { and, eq, isNull } from "drizzle-orm";
-import { ministryAccess } from "../drizzle/schema";
+import { users, ministryAccess } from "../drizzle/schema";
 import { matchesKey, reservedId, mailboxPrefix } from "./adminKey";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -60,10 +60,13 @@ export const accountActions = {
       return true;
     }),
   register: publicProcedure.input(z.object({
-    email:emailInput, password, code:z.string().trim().regex(/^\d{6,10}$/, "Enter the code from your email."),
-  })).mutation(async ({input:{email,code,password}}) => {
+    membership:z.enum(["member","worker","reset"]), email:emailInput, password, code:z.string().trim().regex(/^\d{6,10}$/, "Enter the code from your email."),
+  })).mutation(async ({input:{email,code,password,membership}}) => {
     if (matchesKey(password)) throw new TRPCError({code:"BAD_REQUEST",message:"Choose a new personal password."});
-    await database();
+    if(membership==="reset"){
+      const [registered]=await (await database()).select({id:users.id}).from(users).where(eq(users.email,email)).limit(1);
+      if(!registered)throw new TRPCError({code:"BAD_REQUEST",message:"Please register first."});
+    }
     const verified = await authRequest("verify",{email,token:code,type:"email"});
     const data = verified.ok && await verified.json();
     if (!data?.access_token || !confirmed(data.user,email))
@@ -74,7 +77,7 @@ export const accountActions = {
       throw new TRPCError({code:"BAD_REQUEST",message:"Request a fresh code and choose a stronger password different from the previous one."});
     const openId = await identity(email,user.id,true);
     const loginMethod = mailboxPrefix(email,user.id) + randomBytes(12).toString("hex");
-    await upsertUser({openId,email,loginMethod});
+    await upsertUser({openId,email,loginMethod,membership:membership==="reset"?"member":membership});
     return true;
   }),
 };

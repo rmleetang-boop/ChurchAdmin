@@ -22,6 +22,7 @@ ENV VITE_APP_ID=$VITE_APP_ID \
 RUN pnpm build
 
 FROM node:22-bookworm-slim AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-eng util-linux && rm -rf /var/lib/apt/lists/*
 
 ENV NODE_ENV=production \
     PORT=8080

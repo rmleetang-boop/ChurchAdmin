@@ -3,6 +3,7 @@ import { uniqueIndex, index, int, mysqlEnum, mysqlTable, text, timestamp, varcha
 export const users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
   openId: varchar("openId", { length: 64 }).notNull().unique(),
+  membership: mysqlEnum("membership", ["member","worker"]).default("member").notNull(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),

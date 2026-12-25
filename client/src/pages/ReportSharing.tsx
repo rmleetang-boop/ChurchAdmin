@@ -1,3 +1,4 @@
+import WorkerPicker from "./WorkerPicker";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { teams, type Team } from "@shared/reports";
@@ -59,7 +60,7 @@ export default function ReportSharing() {
               onChange={e => setKind(e.target.value as typeof kind)}
             >
               <option value="department">A department</option>
-              <option value="email">An email address</option>
+              <option value="email">A church worker</option>
             </select>
           </label>
           {kind === "department" ? (
@@ -77,15 +78,7 @@ export default function ReportSharing() {
               </select>
             </label>
           ) : (
-            <label>
-              Recipient email
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-              />
-            </label>
+            <WorkerPicker onSelect={setEmail}/>
           )}
         </div>
         <button disabled={grant.isPending}>Grant view access</button>

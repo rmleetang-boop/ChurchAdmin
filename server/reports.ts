@@ -1,3 +1,4 @@
+import { readReport } from "./readReport";
 import { TRPCError } from "@trpc/server";
 import { and, eq, like, desc, inArray } from "drizzle-orm";
 import { z } from "zod";
@@ -14,7 +15,7 @@ import {
 
 import { protectedProcedure, router } from "./_core/trpc";
 
-import { database, rightsFor, forbidden, dashboardGrants } from "./teamAccess";
+import { database, rightsFor, forbidden, requireWorker, dashboardGrants } from "./teamAccess";
 async function visibility(user: { openId: string; email: string | null; loginMethod?: string | null }) {
   const rights = await rightsFor(user.openId);
   const own = teams.filter(t => rights.roles[t]);
@@ -26,6 +27,11 @@ async function requireExecutive(openId: string) {
   if (!(await rightsFor(openId)).pastor) throw forbidden();
 }
 export const reportsRouter = router({
+  extract: protectedProcedure.input(z.object({team:z.enum(teams),file:z.string().min(4).max(8388608)})).mutation(async({ctx,input})=>{
+    const rights=await rightsFor(ctx.user.openId);
+    if(!rights.pastor&&!(ctx.user.membership==="worker"&&["Data capturer","Leader"].includes(rights.roles[input.team]??"")))throw forbidden();
+    return readReport(Buffer.from(input.file,"base64"));
+  }),
   access: protectedProcedure.query(async ({ ctx }) => {
     return visibility(ctx.user);
   }),
@@ -35,6 +41,7 @@ export const reportsRouter = router({
   }),
   share: protectedProcedure.input(shareInput).mutation(async ({ctx,input}) => {
     await requireExecutive(ctx.user.openId);
+    if(input.kind==="email")await requireWorker(input.recipient);
     await (await database()).insert(reportShares).values({id:randomUUID(), ...input})
       .onDuplicateKeyUpdate({set:{ recipient:input.recipient }});
   }),
@@ -81,7 +88,7 @@ export const reportsRouter = router({
       if (input.team ? !rights.teams.includes(input.team) : !rights.pastor && !input.combined)
         throw forbidden();
       if (!rights.teams.length) return [];
-      const draftsVisible = input.team && (rights.pastor || rights.roles[input.team]);
+      const draftsVisible = input.team && (rights.pastor || ["Leader","Data capturer"].includes(rights.roles[input.team]??""));
       const rows = await (
         await database()
       )

@@ -27,4 +27,4 @@ export function mailboxPrefix(email: string, uuid: string) {
   return "otp:" + digest(uuid + ":" + email).toString("hex").slice(0,32) + ":";
 }
 
-export const adminEmails = Object.freeze([...accounts.keys()]);
+export const adminEmails = Object.freeze(Array.from(accounts.keys()));
