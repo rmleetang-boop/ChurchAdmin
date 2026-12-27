@@ -35,3 +35,15 @@ describe("Document review",()=>{
   for(const team of teams)expect(parseReport(team,"Leader: Sam\nService time: 09:30")).toEqual({"Department leader":"Sam","Service time":"09:30"});
  });
 });
+
+import { matchingWorkers } from "../shared/workerSearch";
+it("matches worker names in any order, including unaccented input and partial emails",()=>{
+ const rows=[{name:"Renée Dube",email:"one@example.org"},{name:"Sam Lee",email:"two@example.org"}];
+ expect(matchingWorkers(rows," dube   renee ")).toEqual([rows[0]]);
+ expect(matchingWorkers(rows,"two@ sam")).toEqual([rows[1]]);
+ expect(matchingWorkers(rows,"missing")).toEqual([]);
+ expect(matchingWorkers(rows," ")).toEqual(rows);
+});
+it("does not convert a negative amount or count into a positive one",()=>{
+ expect(parseReport("Attendance","Received –250\nSpent: -30\nMen present –4\nLeader - Sam")).toEqual({"Department leader":"Sam"});
+});

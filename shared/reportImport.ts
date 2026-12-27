@@ -18,7 +18,10 @@ export function parseReport(team:Team,text:string){
   const label=ordered.find(k=>line.toLowerCase().startsWith(k)&&/^[\s:=–|\-]/.test(line.slice(k.length)));
   if(!label)continue;
   const key=names.get(label)!;
-  let v=line.slice(label.length).trim().replace(/^[:=–|]\s*/,"");
+  let v=line.slice(label.length).trim().replace(/^[:=|]\s*/,"");
+  // A dash before a number can be a minus sign. Never turn a loss into a receipt.
+  if(!moneyFields.has(key)&&key!=="received"&&key!=="spent"&&!numberFields.has(key))
+   v=v.replace(/^[-–]\s*/,"");
   if(!valid.has(key)||!v||v.length>1500||out[key])continue;
   if(key==="day"||dateFields.has(key)){
    v=v.replace(/^(\d\d)[\/-](\d\d)[\/-](\d{4})$/,"$3-$2-$1");
