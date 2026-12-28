@@ -1,3 +1,5 @@
+import { getDb } from "../db";
+import { sql } from "drizzle-orm";
 import { flushDuties } from "../dutyMail";
 import "dotenv/config";
 import { flushRegistrationMail } from "../registrationMail";
@@ -22,6 +24,29 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   app.get("/healthz", (_req, res) => {
     res.status(200).json({ status: "ok" });
+  });
+  // Keep liveness independent. Cache the dependency probe and share concurrent requests.
+  let probe: Promise<boolean> | undefined;
+  let expires = 0;
+  async function ready() {
+    const db = await getDb();
+    if (!db || !process.env.SUPABASE_URL || !process.env.SUPABASE_PUBLISHABLE_KEY) return false;
+    const [[rows], response] = await Promise.all([
+      db.execute(sql`SELECT u.membership FROM users u INNER JOIN member_profiles p ON p.user_id = u.id LIMIT 1`),
+      fetch(new URL("/auth/v1/settings", process.env.SUPABASE_URL), {
+        headers: { apikey: process.env.SUPABASE_PUBLISHABLE_KEY },
+        signal: AbortSignal.timeout(8000), redirect: "error"
+      })
+    ]);
+    return Array.isArray(rows) && rows.length > 0 && response.ok && (await response.json()).external?.email === true;
+  }
+  app.get("/readyz", async (_req, res) => {
+    if (!probe || Date.now() >= expires) {
+      expires = Date.now() + 30000;
+      probe = ready().catch(() => false);
+    }
+    const ok = await probe;
+    res.set("Cache-Control", "no-store").status(ok ? 200 : 503).json({ status: ok ? "ok" : "unavailable" });
   });
   registerStorageProxy(app);
   registerOAuthRoutes(app);
