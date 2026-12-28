@@ -1,0 +1,21 @@
+name: GHOP migration smoke test
+on:
+  push:
+    branches: [migration/northflank-ghop]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -f Dockerfile.northflank -t ghop-test .
+      - name: Verify preview stays isolated
+        run: |
+          docker run -d --name preview -p 127.0.0.1:8080:8080 ghop-test
+          curl -fsS --retry 8 --retry-connrefused http://127.0.0.1:8080/healthz | grep preview
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/trpc)" = 503
+          docker run --rm --network none -e GHOP_MODE=live ghop-test 2>&1 | grep 'Missing DATABASE_URL'

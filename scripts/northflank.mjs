@@ -7,9 +7,11 @@ await access("dist/public/index.html");
 await access("dist/index.js");
 
 if (mode === "live") {
-  for (const key of ["DATABASE_URL", "JWT_SECRET", "RESEND_API_KEY"]) {
+  for (const key of ["DATABASE_URL", "JWT_SECRET", "RESEND_API_KEY", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"]) {
     if (!process.env[key]?.trim()) throw new Error("Missing " + key);
   }
+  if (process.env.JWT_SECRET.length < 32) throw new Error("JWT_SECRET too short");
+  if (new URL(process.env.SUPABASE_URL).protocol !== "https:") throw new Error("HTTPS required");
   await import("../dist/index.js");
 } else if (mode === "preview") {
   // Never import the app in preview. Production startup drains the email queues.
