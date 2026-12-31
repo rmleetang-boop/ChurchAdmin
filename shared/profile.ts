@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { reportDay } from "./reports";
+import { reportDay, teams } from "./reports";
 
 export const workOptions = ["", "Employed", "Self-employed", "Employed and self-employed", "Student", "Seeking work", "Not working", "Retired", "Other"] as const;
 export const ownerOptions = ["","Yes","No"] as const;
@@ -10,6 +10,7 @@ export const households = [
 ] as const;
 export const profileInput = z
   .object({
+    departments: z.array(z.enum(teams)).max(teams.length).optional(),
     fullName: z.string().trim().min(1).max(160),
     phone: z.string().trim().max(32).refine(value => !value ||
       (/^\+?[\d ()-]+$/.test(value) && /^\d{7,15}$/.test(value.replace(/\D/g, ""))),

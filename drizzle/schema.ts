@@ -294,3 +294,14 @@ export const duties=mysqlTable("ghop_duties",{
  mail:varchar("mail",{length:24}).notNull().default("Queued"),
  retryAt:int("retry_at").notNull().default(0),
 },t=>[index("duty_day").on(t.day,t.rosterId),index("scheduled_mail").on(t.mail,t.retryAt)]);
+
+export const departmentRequests = mysqlTable("ghop_department_requests", {
+  id: varchar("id",{length:36}).primaryKey(),
+  memberId: int("member_id").notNull(),
+  team: varchar("team",{length:40}).notNull(),
+  status: mysqlEnum("status",["pending","approved","declined"]).notNull().default("pending"),
+  requestedAt: timestamp("requested_at").notNull().defaultNow(),
+  reviewedBy: int("reviewed_by"),
+  reviewedAt: timestamp("reviewed_at"),
+  assignedRole: varchar("assigned_role",{length:20}),
+}, t=>[uniqueIndex("request_person").on(t.memberId,t.team),index("review_queue").on(t.status,t.requestedAt)]);

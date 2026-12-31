@@ -1,8 +1,9 @@
+import MinistryOverview from "./MinistryOverview";
 import ReportImport from "./ReportImport";
 import ReportSharing from "./ReportSharing";
 import ServiceTeams from "./ServiceTeams";
 import Highlights, { HighlightLink } from "./Highlights";
-import { Setup, TeamManagement, ClaimInvitation } from "./TeamSetup";
+import { Setup, TeamManagement, ClaimInvitation, RequestNotice } from "./TeamSetup";
 import type { Rights } from "@shared/access";
 import { useState, type FormEvent } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -249,12 +250,14 @@ function Workspace({
   pastor,
   permitted,
   rights,
+  name,
 }: {
+  name:string;
   pastor: boolean;
   permitted: Team[];
   rights: Rights;
 }) {
-  const [choice, setChoice] = useState<Team | "Overview" | "Integrated" | undefined>(pastor && window.location.pathname!=="/workspaces" ? "Overview":undefined);
+  const [choice, setChoice] = useState<Team | "Overview" | "Integrated" | undefined>(pastor && window.location.pathname!=="/workspaces" ? "Overview":!pastor && permitted.length===1 ? permitted[0] : undefined);
   const upcoming=trpc.service.upcoming.useQuery(undefined,{enabled:pastor});
   const [tab,setTab]=useState<"dashboard"|"entry">("dashboard");
   function navigate(next: typeof choice) { setChoice(next); setTab("dashboard"); }
@@ -288,9 +291,6 @@ function Workspace({
   const reported = new Set(rows.map(r => r.team));
   const weeks = Array.from(new Set(rows.map(r => weekOf(r.day))));
   const canWrite = !!team && (pastor || rights.roles[team]==="Leader" || rights.roles[team]==="Data capturer");
-  const finance = rows.filter(r => team || r.team === "Finance");
-  const received = finance.reduce((sum, r) => sum + r.received, 0),
-    spent = finance.reduce((sum, r) => sum + r.spent, 0);
   return (
     <>
       <header className="report-tools"><button onClick={()=>navigate(undefined)}>All workspaces</button>
@@ -318,9 +318,8 @@ function Workspace({
           />
         </label>
       </header>
-      <h1>{team ? team + " department" : choice === "Integrated" ? "Integrated dashboard" : "Pastoral dashboard"}</h1>
-      {(pastor || (team && rights.roles[team]==="Leader")) && <p><a href={"/services?team="+encodeURIComponent(team||"All")+"&day="+day+"&report=1"}>Team roster &amp; automatic service report →</a></p>}
-        {team && <div className="report-tabs"><button aria-pressed={tab==="dashboard"} onClick={()=>setTab("dashboard")}>Reporting dashboard</button>{canWrite && <button aria-pressed={tab==="entry"} onClick={()=>setTab("entry")}>Data entry</button>}{!rights.roles[team] && !pastor && <small>Shared dashboard · Read only</small>}</div>}
+      {choice==="Integrated" && <h1>Integrated dashboard</h1>}
+      {team && tab==="entry" && <div className="report-tabs"><button onClick={()=>setTab("dashboard")}>← {team} dashboard</button></div>}
       {tab==="entry" && canWrite && <ReportCalendar day={day} today={today()} entries={query.data??[]} canWrite onDay={setDay} loading={query.isLoading} failed={query.isError}/>}
       {tab==="dashboard" && (<>
       {query.isLoading ? (
@@ -333,43 +332,11 @@ function Workspace({
             const entries=rows.filter(r=>r.team===t), income=entries.reduce((n,r)=>n+r.received,0), expenses=entries.reduce((n,r)=>n+r.spent,0);
             return <tr key={t}><th><button onClick={()=>navigate(t)}>{t}</button></th><td>{entries.length}</td><td>{currency(income)}</td><td>{currency(expenses)}</td><td>{currency(income-expenses)}</td></tr>;
           })}</tbody></table></div></section>}
-          {choice!=="Integrated" && <div className="report-kpis">
-            {(!team || fields[team].includes("Children present")) && (
-              <div>
-                <small>Attendance recorded</small>
-                <strong>
-                  {rows
-                    .filter(r => r.team === (team ?? "Attendance"))
-                    .reduce((sum, r) => sum + attendanceCount(r.details), 0)}
-                </strong>
-              </div>
-            )}
-            <div>
-              <small>Reports submitted</small>
-              <strong>{rows.length}</strong>
-            </div>
-            <div>
-              <small>{team ? "Department" : "Finance"} receipts</small>
-              <strong>{currency(received)}</strong>
-            </div>
-            <div>
-              <small>Expenses</small>
-              <strong>{currency(spent)}</strong>
-            </div>
-            <div>
-              <small>Net movement</small>
-              <strong>{currency(received - spent)}</strong>
-            </div>
-            {team && fields[team].filter(f=>numberFields.has(f)||moneyFields.has(f)).map(f=>{
-              const values=rows.flatMap(r=>r.details[f] ? [Number(r.details[f])] : []);
-              const total=values.reduce((a,b)=>a+b,0);
-              return <div key={f}><small>{f}</small><strong>{values.length ? (moneyFields.has(f)?currency(Math.round(total*100)):total) : "—"}</strong></div>;
-            })}
-          </div>}
+          {choice!=="Integrated" && <MinistryOverview rows={rows} team={team} month={month} name={name}
+            role={pastor?"Principal administrator":team && rights.roles[team] || "Shared dashboard · Read only"}
+            drafts={drafts.length} currency={currency} day={day} manage={pastor || (!!team && rights.roles[team]==="Leader")}
+            enter={canWrite?()=>setTab("entry"):undefined} compare={()=>navigate("Integrated")} open={()=>navigate(undefined)}/>}
           {choice==="Overview" && <>
-            <div className="pastoral-actions"><strong>{reported.size} of {teams.length} departments reported</strong>
-            <button onClick={()=>navigate("Integrated")}>Compare departments</button>
-            <button onClick={()=>navigate(undefined)}>Open a department</button></div>
             <section className="report-card"><h2>Upcoming services and duties</h2>
             {upcoming.isLoading?"Loading schedule…":upcoming.error?"Schedule unavailable.":!upcoming.data?.length?"No upcoming duties assigned.":upcoming.data.map(item=>
               <p key={JSON.stringify(item)}><a href={"/services?team="+encodeURIComponent(item.team)+"&day="+item.day}>{item.day} · {item.time} · {item.service} · {item.team}</a></p>)}
@@ -394,7 +361,7 @@ function Workspace({
               {!rows.some(r => r.needs) && <p>No needs reported this month.</p>}
             </section>
           )}
-          <section className="report-card">
+          <section className="report-card" id="weekly">
             <h2>Weekly reports</h2>
             {!rows.length && <p>No reports submitted for this month.</p>}
             {weeks.map(week => {
@@ -461,7 +428,7 @@ function Workspace({
       )}
       </>)}
       {team && drafts.length > 0 && (
-        <section className="report-card">
+        <section className="report-card" id="drafts">
           <h2>Drafts awaiting submission</h2>
           {drafts.map(r => (
             <details key={r.key}>
@@ -526,7 +493,7 @@ export default function Reports() {
   if (auth.loading) return <main className="login-loading" role="status"><img src="/ghop-emblem.png?v=navy" width="84" height="84" alt="God’s House of Prayer Ministries" />Opening your workspace…</main>;
   if (!auth.user) return <Welcome onLogin={() => { void auth.refresh(); }} />;
   return (
-    <main className="ghop-reports">
+    <main className={profile.data?"ghop-reports ghop-signed":"ghop-reports"}>
       <header className="ministry-header">
         <a href="/" className="ministry-brand">
           <img width="68" height="68" src="/ghop-emblem.png?v=navy" alt="" />
@@ -546,7 +513,7 @@ export default function Reports() {
           <>
             <a href="/profile" aria-current={path === "/profile" ? "page" : undefined}>My profile</a>
             {access.data?.pastor&&<a href="/" aria-current={path==="/"?"page":undefined}>Pastoral dashboard</a>}
-            <a href={access.data?.pastor?"/workspaces":"/"}>Workspaces</a>
+            <a aria-current={path==="/workspaces"||(!access.data?.pastor && path==="/")?"page":undefined} href={access.data?.pastor?"/workspaces":"/"}>Workspaces</a>
             {auth.user.designation === "Technical administrator" && <a href="/departments" aria-current={path === "/departments" ? "page" : undefined}>Technical administration</a>}
             <a href="/member" aria-current={path === "/member" ? "page" : undefined}>Member workspace</a>
             <HighlightLink />
@@ -573,6 +540,7 @@ export default function Reports() {
           </>
         )}
       </nav>
+      {profile.data && access.data?.pastor && path!=="/permissions" && <RequestNotice/>}
       {profile.data && <ClaimInvitation />}
       {profile.isError ? <section className="report-card" role="alert"><p>{profile.error.message}</p><button onClick={()=>void profile.refetch()}>Try again</button></section> : profile.isPending ? <p>Opening your profile…</p> : !profile.data || path === "/profile" ? (
         <ProfileForm profile={profile.data} email={auth.user.email ?? ""} onSaved={async()=>{await profile.refetch();}}/>
@@ -596,6 +564,7 @@ export default function Reports() {
         <TeamManagement rights={access.data} />
       ) : access.data && !access.data.pastor && !access.data.teams.length ? <MemberHome /> : access.data ? (
         <Workspace
+          name={auth.user.designation || profile.data.fullName}
           rights={access.data}
           pastor={access.data.pastor}
           permitted={access.data.teams}

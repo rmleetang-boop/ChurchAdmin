@@ -228,3 +228,89 @@
 .pastoral-actions strong {margin-right:auto}
 .ghop-reports .report-card p {overflow-wrap:anywhere}
 .report-import {background:#f5f7fa;padding:16px;margin-bottom:20px;border-left:3px solid #bc964e;border-radius:8px}.report-import button{margin:4px}
+
+/* Signed-in ministry workspace */
+.ghop-signed{min-height:100vh;max-width:1360px;--gutter:24px;padding-left:var(--gutter);padding-right:var(--gutter)}
+.ghop-signed>details{font-size:14px;color:#45617f;border:0;margin:0 0 8px}
+.ghop-signed>nav{margin-bottom:10px}
+.ghop-signed .report-tools{margin:0 0 18px;gap:10px;font-size:14px;align-items:end}
+.ghop-signed .report-tools label{flex:1;min-width:135px}
+.ghop-signed .report-tools input,.ghop-signed .report-tools select{width:100%;box-sizing:border-box;height:42px}
+.ghop-signed .report-tools button{height:42px}
+.ghop-signed .report-card{box-shadow:0 4px 14px #062e6105}
+@media(min-width:1050px){
+  .ghop-signed{position:relative;padding-left:calc(220px + var(--gutter))}
+  .ghop-signed .ministry-header{margin-left:calc(-220px - var(--gutter));padding-block:12px}
+  .ghop-signed>nav{position:absolute;left:0;top:95px;bottom:0;width:220px;margin:0;padding:20px 14px;
+    border-right:1px solid #dfe8f2;align-content:start;align-items:stretch;display:flex;flex-direction:column;flex-wrap:nowrap;overflow:auto}
+  .ghop-signed>nav a{padding:10px 14px;font-size:14px;border:0;border-radius:8px}
+  .ghop-signed>nav a:is(:hover,[aria-current=page]){background:#eef4fd;box-shadow:inset 3px 0 #edb541}
+}
+.join-grid,.join-review,.join-alert,.mo-utility,.mo-greeting,.mo-chart>div,.mo-actions,.mo-actions a,.ministry-overview button{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap
+}
+.join-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.ghop-reports .join-grid label{display:flex;align-items:center;padding:12px;border:1px solid #dce6f0;border-radius:12px;gap:10px;cursor:pointer}
+.join-grid label:has(:checked){background:#eef5fc;box-shadow:inset 3px 0 #edb541}
+.join-grid small,.join-review small{display:block;font-weight:400;color:#45617f}
+.ghop-reports .join-grid input{width:18px;height:18px;flex:none}
+.report-card .join-review{border-top:1px solid #dae4f0;padding:16px 0;margin-top:12px;align-items:end}
+.join-review>div{flex:1 1 210px;overflow-wrap:anywhere}
+.join-review button[type=button]{background:#f1f5fb;color:#062e61}
+.ghop-reports .join-alert{background:#fff6dc;border-left:4px solid #edb541;padding:14px;border-radius:10px;margin:14px 0;text-decoration:none;color:#062e61;overflow-wrap:anywhere}
+.join-alert b{margin-left:auto}
+.ministry-overview{color:#062e61;overflow-wrap:anywhere;container-type:inline-size}
+.mo-utility,.mo-greeting,.mo-chart>div{justify-content:space-between}
+.mo-utility,.mo-panels small,.church-pulse-ring span{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.13em}
+.mo-utility button,.mo-actions button,.mo-actions a{background:white;border:1px solid #dae5f1;color:#062e61;font-size:14px;font-weight:600;text-decoration:none;padding:10px 14px;border-radius:10px}
+.mo-greeting{padding:18px 0;flex-wrap:nowrap}
+.mo-greeting h1{font-size:clamp(32px,5cqw,54px);letter-spacing:-.04em;line-height:1.08;margin:4px 0 10px}
+.mo-greeting h1 span{color:#ce9017}
+.mo-greeting p,.mo-chart,.mo-metrics span{color:#516780;font-size:14px}
+.mo-greeting p:first-child{font-size:18px;color:#084987;font-weight:600}
+.church-pulse-ring{position:relative;width:112px;width:clamp(104px,16cqw,150px);flex:none;--accent:#df9e20;--accent-soft:#e2e9f3}
+.church-pulse-ring>div{position:absolute;top:0;bottom:0;left:0;right:0;display:grid;align-content:center;text-align:center}
+.church-pulse-ring span{font-size:clamp(8px,1.05cqw,11px);letter-spacing:.04em}
+.church-pulse-ring strong{font:700 30px Georgia;font:700 clamp(26px,4cqw,40px)/1.1 Georgia}
+.church-pulse-ring svg,.mo-chart svg{display:block;width:100%}
+.mo-chart svg{height:74px}
+.mo-chart>div{font-size:12px;padding:0 2%;gap:4px}
+.mo-metrics,.mo-panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}
+.ministry-overview article{padding:16px;padding:clamp(16px,2.5cqw,28px);border:1px solid #dce6f1;background:white;border-radius:18px;box-shadow:0 5px 20px #092d5705}
+.mo-metrics strong{display:block;font-size:20px;font-size:clamp(19px,2.5cqw,28px);letter-spacing:-.04em;line-height:1.2;margin:10px 0 4px}
+.mo-metrics svg{color:#0d5498}
+.mo-panels{grid-template-columns:1.25fr 1fr}
+.mo-panels article:first-child{background:radial-gradient(ellipse at 100% 110%,#155797,transparent 65%),#062e61;color:white;border:0}
+.mo-panels article+article{background:#fff9ed;border-color:#f1dfba}
+.mo-panels article:first-child small{color:#ffcf63}
+.mo-panels h2{margin:14px 0;font-size:26px;color:inherit}
+.mo-panels p{margin:8px 0;line-height:1.5;font-size:15px}
+.mo-panels progress{width:100%;height:10px;accent-color:#ffcf63}
+.mo-panels button,.mo-panels a{margin-top:14px;font-weight:600;display:inline-flex;color:#062e61}
+.mo-panels button{background:#ffcf63}
+.mo-actions>*{justify-content:center;flex:1 1 auto}
+.mo-actions button:first-child{background:#062e61;color:white}
+.ministry-overview :is(button,a):hover{box-shadow:0 0 0 2px #e7b547}
+@media(max-width:810px), (min-width:1050px) and (max-width:1120px){
+ .mo-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .mo-panels{grid-template-columns:1fr}
+ .mo-greeting p,.mo-chart{font-size:12px}
+ .mo-greeting h1{font-size:26px;font-size:clamp(24px,7cqw,34px)}
+ .mo-utility button{padding:6px 8px}
+}
+@media(max-width:640px){.ghop-signed .report-tools button{display:none}.ghop-signed .report-tools{gap:8px}.ghop-signed .report-tools label{min-width:0}}
+@media print{
+ .ghop-signed>nav,.ghop-signed>details,.ghop-signed button,.ghop-signed .join-alert,.mo-actions,.report-tools,.ghop-signed #drafts{display:none}
+ .ghop-signed{padding:0;--gutter:0px}
+ .mo-panels article:first-child,.mo-panels article:first-child small{background:white;color:#062e61}
+ .ghop-signed .ministry-header{margin:0}
+}
+
+@media(max-width:480px){
+ .ghop-signed{--gutter:16px}
+ .mo-greeting{gap:8px}
+ .church-pulse-ring{width:96px}
+ .church-pulse-ring span{font-size:8px}
+ .mo-metrics,.mo-panels{grid-gap:10px}
+ .mo-utility{gap:6px}
+}

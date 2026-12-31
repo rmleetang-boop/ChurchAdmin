@@ -254,6 +254,57 @@ export function Setup({ apply = false }: { apply?: boolean }) {
     </>
   );
 }
+export function RequestNotice() {
+  const queue = trpc.teamAccess.requests.useQuery(undefined,{refetchInterval:60000});
+  const first = queue.data?.[0];
+  if (queue.error) return <a href="/permissions">Check department requests</a>;
+  if (!first) return null;
+  return <a className="join-alert" href="/permissions" role="status">
+    <strong>{queue.data?.length} pending</strong>
+    <span>{first.name} requested to join {first.team}.</span>
+    <b>Review requests →</b>
+  </a>;
+}
+
+function DepartmentQueue({issued}:{issued:(tickets:Ticket[])=>void}) {
+  const queue = trpc.teamAccess.requests.useQuery(undefined,{refetchInterval:60000});
+  const utils = trpc.useUtils();
+  const review = trpc.teamAccess.review.useMutation();
+  const [message,setMessage] = useState("");
+  async function decide(id:string, decision:Role|"Team member"|"Decline") {
+    setMessage("");
+    try {
+      const tickets = await review.mutateAsync({id,decision});
+      if (tickets.length) issued(tickets);
+      setMessage(decision==="Decline"?"Request declined.":tickets.length?"Confirmed. Share the code below privately with the member.":"Membership confirmed.");
+      await Promise.all([utils.teamAccess.invalidate(),utils.service.invalidate()]);
+    } catch { /* shown below */ }
+  }
+  return <section className="report-card">
+    <h2>Department requests {queue.data?.length ? " · "+queue.data.length : ""}</h2>
+    <p>Confirming adds the person to the service roster as a worker. Team members can receive duties without report access. Other roles require a private activation code.</p>
+    {queue.isLoading && <p>Loading requests…</p>}
+    {queue.error && <p role="alert">{queue.error.message}</p>}
+    {queue.data?.length===0 && <p>No requests awaiting review.</p>}
+    {queue.data?.map(r=><form className="join-review" key={r.id} onSubmit={e=>{
+      e.preventDefault();
+      const role = new FormData(e.currentTarget).get("role") as Role|"Team member";
+      if(role) void decide(r.id,role);
+    }}>
+      <div><strong>{r.name} · {r.team}</strong><small>{r.email} · {new Date(r.requestedAt).toLocaleDateString("en-ZA")}</small></div>
+      <label>Assign role<select required name="role" defaultValue="">
+        <option value="" disabled>Choose a role</option>
+        {["Team member",...roles].map(role=><option key={role}>{role}</option>)}
+      </select></label>
+      <button disabled={review.isPending}>Confirm</button>
+      <button type="button" disabled={review.isPending} onClick={()=>{
+        if(window.confirm("Decline "+r.name+" for "+r.team+"?")) void decide(r.id,"Decline");
+      }}>Decline</button>
+    </form>)}
+    <p role="status">{review.error?.message || message}</p>
+  </section>;
+}
+
 export function TeamManagement({ rights }: { rights: Rights }) {
   const allowed = teams.filter(
     t => rights.pastor || rights.roles[t] === "Leader"
@@ -271,6 +322,8 @@ export function TeamManagement({ rights }: { rights: Rights }) {
   return (
     <>
       <h1>Role assignments</h1>
+      {rights.pastor && <DepartmentQueue issued={items=>setTickets(previous=>[...items,...previous])}/>}
+      <div id="private-codes"><Tickets items={tickets} /></div>
       <p>Choose a worker and department. The worker activates their role with a private code. Changing roles replaces previous department access pending confirmation.</p>
       <section className="report-card">
         <GrantForm
@@ -286,7 +339,7 @@ export function TeamManagement({ rights }: { rights: Rights }) {
           }}
         />
       </section>
-      <div id="private-codes"><Tickets items={tickets} /></div>
+
       <section className="report-card">
         <h2>Team access</h2>
         {roster.error && <p>{roster.error.message}</p>}

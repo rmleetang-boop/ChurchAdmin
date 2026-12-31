@@ -15,6 +15,8 @@ export default function ProfileForm({
   email: string;
   onSaved: () => Promise<void>;
 }) {
+  const membership = trpc.teamAccess.myDepartments.useQuery();
+  const utils = trpc.useUtils();
   const save = trpc.profiles.save.useMutation();
   const [household, setHousehold] = useState(
     profile?.household ?? "Prefer not to say"
@@ -26,6 +28,7 @@ export default function ProfileForm({
     const data = new FormData(event.currentTarget);
     const field = (key: string) => String(data.get(key) ?? "");
     const parsed = profileInput.safeParse({
+      departments: data.getAll("departments"),
       fullName: field("fullName"),
       phone: field("phone"),
       birthDate: field("birthDate"),
@@ -56,8 +59,9 @@ export default function ProfileForm({
     setMessage("");
     try {
       await save.mutateAsync(parsed.data);
+      await Promise.all([utils.teamAccess.myDepartments.invalidate(),utils.teamAccess.requests.invalidate()]);
       await onSaved();
-      setMessage("Profile saved.");
+      setMessage(parsed.data.departments?.length ? "Profile saved. Your department requests are with the pastors for review." : "Profile saved.");
     } catch {
       /* The server error is displayed below. */
     }
@@ -101,6 +105,15 @@ export default function ProfileForm({
             />
           </label>
         </div>
+        <h2 id="departments">My departments</h2>
+        <p>Select each department you serve in, then save your profile. The pastors will confirm your membership and assign your role. You can also join later.</p>
+        {membership.isLoading && <p>Loading departments…</p>}
+        {membership.error && <p role="alert">Departments unavailable. <button type="button" onClick={()=>void membership.refetch()}>Retry</button></p>}
+        <div className="join-grid">{membership.data?.map(item=>
+          <label key={item.team+item.label}>
+            <input type="checkbox" name="departments" value={item.team} defaultChecked={item.locked} disabled={item.locked}/>
+            <span>{item.team}{item.label && <small>{item.label}</small>}</span>
+          </label>)}</div>
         <h2>Important dates &amp; family</h2>
         <p>Optional. These dates stay in your profile. Use Highlights to request a celebration.</p>
         <div className="report-grid">

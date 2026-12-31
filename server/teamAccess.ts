@@ -2,9 +2,10 @@ import { randomUUID, createHash, createHmac } from "node:crypto";
 import { TRPCError } from "@trpc/server";
 import { and, eq, inArray, like, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { users, memberProfiles, ministryAccess, reportShares } from "../drizzle/schema";
+import { departmentRequests as requests, roster, memberNotifications, users, memberProfiles, ministryAccess, reportShares } from "../drizzle/schema";
 import {
   assignment,
+  emailInput,
   canDelegate,
   principals,
   setupPlan,
@@ -88,6 +89,68 @@ const publicTicket = ({
 const owner = (openId: string) =>
   Boolean(openId) && process.env.OWNER_OPEN_ID === openId;
 export const accessRouter = router({
+  myDepartments: protectedProcedure.query(async ({ctx}) => {
+    const db = await database();
+    const memberId = ctx.user.id;
+    const pending = await db.select().from(requests).where(eq(requests.memberId,memberId));
+    const listed = await db.select().from(roster).where(and(eq(roster.memberId,memberId),eq(roster.active,1)));
+    const access = ctx.user.email ? await db.select().from(ministryAccess)
+      .where(eq(ministryAccess.email,ctx.user.email)) : [];
+    return teams.map(team => {
+      const role = access.find(a => a.scope === team);
+      const request = pending.find(r => r.team === team);
+      const member = listed.some(r => r.team === team);
+      if (role) return {team,locked:true,label:role.openId ? role.role : role.role+" · Claim your invitation"};
+      if (request?.status === "pending") return {team,locked:true,label:"Awaiting review"};
+      if (member) return {team,locked:true,label:"Team member"};
+      return {team,locked:false,label:request?.status === "declined" ? "Declined · Request again" : ""};
+    });
+  }),
+  requests: protectedProcedure.query(async ({ctx}) => {
+    if (!(await rightsFor(ctx.user.openId)).pastor) throw forbidden();
+    return (await database()).select({id:requests.id,team:requests.team,requestedAt:requests.requestedAt,
+      name:memberProfiles.fullName,email:users.email})
+      .from(requests).innerJoin(users,eq(requests.memberId,users.id))
+      .innerJoin(memberProfiles,eq(requests.memberId,memberProfiles.userId))
+      .where(eq(requests.status,"pending")).orderBy(requests.requestedAt);
+  }),
+  review: protectedProcedure.input(z.object({
+    id:z.string().uuid(), decision:z.enum(["Decline","Team member",...roles] as const),
+  })).mutation(async ({ctx,input}) => {
+    if (!(await rightsFor(ctx.user.openId)).pastor) throw forbidden();
+    return (await database()).transaction(async tx => {
+      const [request] = await tx.select().from(requests).where(eq(requests.id,input.id)).for("update");
+      if (!request || request.status !== "pending" || !teams.includes(request.team as Team))
+        throw new TRPCError({code:"CONFLICT",message:"This request is no longer pending."});
+      const {team,memberId} = request;
+      const approved = input.decision !== "Decline";
+      const tickets: ReturnType<typeof publicTicket>[] = [];
+      if (approved) {
+        const [person] = await tx.select().from(users).where(eq(users.id,memberId)).for("update");
+        if (!person?.email || !person.loginMethod?.startsWith("otp:") || !person.openId.startsWith("ghop:"))
+          throw new TRPCError({code:"BAD_REQUEST",message:"A verified church account is required."});
+        const email = emailInput.parse(person.email);
+        const [existing] = await tx.select().from(ministryAccess)
+          .where(and(eq(ministryAccess.scope,team),eq(ministryAccess.email,email))).for("update");
+        if (existing && existing.role !== input.decision)
+          throw new TRPCError({code:"CONFLICT",message:"This person already has a role. Choose the existing role or manage it in Team access."});
+        if (input.decision !== "Team member" && !existing) {
+          const ticket = invite(team,email,input.decision);
+          await tx.insert(ministryAccess).values(ticket.record);
+          tickets.push(publicTicket(ticket));
+        }
+        await tx.update(users).set({membership:"worker"}).where(eq(users.id,memberId));
+        await tx.insert(roster).values({team,memberId,active:1}).onDuplicateKeyUpdate({set:{active:1}});
+      }
+      await tx.update(requests).set({status:approved?"approved":"declined",reviewedBy:ctx.user.id,
+        reviewedAt:new Date(),assignedRole:approved?input.decision:null}).where(eq(requests.id,input.id));
+      await tx.insert(memberNotifications).values({memberId,type:"system",title:team+" membership",
+        body:approved ? "Confirmed as "+input.decision+" in "+team+"."+
+          (tickets.length?" Ask your administrator for the private activation code.":"")
+          : "Your request was declined. Contact your ministry administrator with any questions."});
+      return tickets;
+    });
+  }),
   workers: protectedProcedure.query(async({ctx})=>{
     const rights=await rightsFor(ctx.user.openId);
     if(!rights.pastor&&!Object.values(rights.roles).includes("Leader")&&!owner(ctx.user.openId))throw forbidden();

@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { sql } from "drizzle-orm";
+import { getDb } from "../db";
 import { flushDuties } from "../dutyMail";
 import "dotenv/config";
 import { flushRegistrationMail } from "../registrationMail";
@@ -14,6 +17,21 @@ async function startServer() {
   const port = Number(process.env.PORT);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error("PORT must be configured as an integer between 1 and 65535");
+  }
+  // Some deployments start the container directly without a migration job.
+  // Apply only the additive request table on those instances.
+  if (process.env.NODE_ENV === "production" && process.env.DATABASE_URL) {
+    try {
+      const db = await getDb();
+      if (db) {
+        const [tables] = await db.execute(sql`SELECT 1 FROM information_schema.tables
+          WHERE table_schema = DATABASE() AND table_name = 'ghop_department_requests'`);
+        if (Array.isArray(tables) && !tables.length)
+          await db.execute(sql.raw(await readFile("drizzle/0017_department_requests.sql","utf8")));
+      }
+    } catch {
+      console.error("Department requests require migration 0017. Check the database migration account.");
+    }
   }
   const app = express();
   const server = createServer(app);
